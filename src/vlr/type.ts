@@ -1,21 +1,22 @@
 /** Types for the vlr.gg scraper. vlr.gg is an unofficial community esports site, so these
  *  shapes mirror the scraped HTML and may change if the site's markup changes. */
 
-export type VlrRegion =
-	| "na"
-	| "eu"
-	| "ap"
-	| "sa"
-	| "jp"
-	| "oce"
-	| "mn"
-	| "gc"
-	| "br"
-	| "kr"
-	| "cn"
-	| "la"
-	| "la-s"
-	| "la-n";
+export enum VlrRegion {
+	NorthAmerica    = "na",
+	Europe          = "eu",
+	AsiaPacific     = "ap",
+	SouthAsia       = "sa",
+	Japan           = "jp",
+	Oceania         = "oce",
+	MENA            = "mn",
+	GameChangers    = "gc",
+	Brazil          = "br",
+	Korea           = "kr",
+	China           = "cn",
+	LatinAmerica    = "la",
+	LatinAmericaSouth = "la-s",
+	LatinAmericaNorth = "la-n",
+}
 
 export interface VlrPlayerStat {
 	player_name: string;

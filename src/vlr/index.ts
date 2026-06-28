@@ -85,8 +85,8 @@ export class VLR {
 		return { players };
 	}
 
-	/** Team rankings for a region from /rankings/:region (e.g. "na", "eu", "ap"). */
-	async getRankings(region: VlrRegion): Promise<{ teams: VlrRankedTeam[] }> {
+	/** Team rankings for a region from /rankings/:region. Use the `VlrRegion` enum. */
+	async getRankings(region: VlrRegion | string): Promise<{ teams: VlrRankedTeam[] }> {
 		const $ = await this.load(`${BASE_URL}/rankings/${region}`);
 		const teams: VlrRankedTeam[] = [];
 

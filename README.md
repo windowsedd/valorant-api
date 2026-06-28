@@ -39,6 +39,11 @@
   - [Presence builders](#presence-builders)
   - [ValorantPresenceObject fields](#valorantpresenceobject-fields)
   - [Maps · Queues · Ranks](#maps--queues--ranks)
+- [VLR.gg — Esports Data](#vlrgg--esports-data)
+  - [Methods](#methods)
+  - [Regions](#regions-vlrregion)
+  - [Examples](#examples)
+  - [VLR Types](#vlr-types)
 - [Types](#types)
 - [Utilities](#utilities)
 - [ItemType](#itemtype)
@@ -809,6 +814,97 @@ import type {
     PlayerInfoResponse, ContractsResponse, getSessionResponse,
 } from "@windowsed1225/valorant-api";
 ```
+
+---
+
+## VLR.gg — Esports Data
+
+`VLR` scrapes the public [vlr.gg](https://www.vlr.gg) site. No Riot auth required. Because it parses HTML, shapes can break if vlr.gg changes its markup.
+
+```typescript
+import { VLR } from "@windowsed1225/valorant-api";
+
+const vlr = new VLR();
+```
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `getPlayers()` | Global player stat leaderboard from `/stats` |
+| `getRankings(region)` | Team rankings for a region from `/rankings/:region` |
+| `getEvents()` | All events listed on `/events` |
+| `getEvent(url)` | Details for a single event (teams, dates, prize pool) |
+| `getUpcomingMatches()` | Upcoming matches from `/matches` |
+| `getMatchResults()` | Completed matches from `/matches/results` |
+| `getMatch(url)` | Full match details with per-map player stats and round history |
+
+### Regions (`VlrRegion`)
+
+```typescript
+import { VLR, VlrRegion } from "@windowsed1225/valorant-api";
+
+const { teams } = await vlr.getRankings(VlrRegion.AsiaPacific);
+```
+
+| Enum | Value |
+| --- | --- |
+| `VlrRegion.NorthAmerica` | `"na"` |
+| `VlrRegion.Europe` | `"eu"` |
+| `VlrRegion.AsiaPacific` | `"ap"` |
+| `VlrRegion.SouthAsia` | `"sa"` |
+| `VlrRegion.Japan` | `"jp"` |
+| `VlrRegion.Oceania` | `"oce"` |
+| `VlrRegion.MENA` | `"mn"` |
+| `VlrRegion.GameChangers` | `"gc"` |
+| `VlrRegion.Brazil` | `"br"` |
+| `VlrRegion.Korea` | `"kr"` |
+| `VlrRegion.China` | `"cn"` |
+| `VlrRegion.LatinAmerica` | `"la"` |
+| `VlrRegion.LatinAmericaSouth` | `"la-s"` |
+| `VlrRegion.LatinAmericaNorth` | `"la-n"` |
+
+### Examples
+
+```typescript
+// Team rankings
+const { teams } = await vlr.getRankings("ap");
+console.log(teams[0].team_name, teams[0].rating);
+
+// Upcoming matches
+const { matches } = await vlr.getUpcomingMatches();
+for (const m of matches) {
+    console.log(`${m.team_one_name} vs ${m.team_two_name} — ${m.match_time} (${m.status})`);
+}
+
+// Full match details (per-map stats, round history)
+const match = await vlr.getMatch("https://www.vlr.gg/12345/team-a-vs-team-b-...");
+for (const map of match.maps) {
+    console.log(`${map.map_name}: ${map.team_one_score}-${map.team_two_score}`);
+    for (const p of map.players) {
+        console.log(`  ${p.player_name} (${p.agent}) — ACS: ${p.acs}, Rating: ${p.rating}`);
+    }
+}
+
+// Events
+const { events } = await vlr.getEvents();
+const detail = await vlr.getEvent(events[0].event_url);
+console.log(detail.event_name, detail.prize_pool, detail.teams.map(t => t.team_name));
+```
+
+### VLR Types
+
+| Type | Description |
+| --- | --- |
+| `VlrPlayerStat` | Row from the player stats leaderboard |
+| `VlrRankedTeam` | Row from a regional rankings page |
+| `VlrEvent` | Event card (name, status, dates, prize pool, region) |
+| `VlrEventDetail` | Full event page (adds team list) |
+| `VlrMatchPreview` | Match card from upcoming/results list |
+| `VlrMatchDetail` | Full match (scores, maps, players, rounds) |
+| `VlrMatchMap` | Per-map breakdown with player rows and round history |
+| `VlrMatchPlayer` | Player stat row: ACS, K/D, ADR, KAST, HS%, FK/FD |
+| `VlrRound` | Single round: number, winner, side, win type |
 
 ---
 
