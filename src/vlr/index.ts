@@ -1,17 +1,6 @@
-import { load, type CheerioAPI } from "cheerio";
 import axios from "axios";
-import type {
-	VlrEvent,
-	VlrEventDetail,
-	VlrMatchDetail,
-	VlrMatchMap,
-	VlrMatchPlayer,
-	VlrMatchPreview,
-	VlrRound,
-	VlrPlayerStat,
-	VlrRankedTeam,
-	VlrRegion,
-} from "./type";
+import { load, type CheerioAPI } from "cheerio";
+import type { VlrEvent, VlrEventDetail, VlrMatchDetail, VlrMatchMap, VlrMatchPlayer, VlrMatchPreview, VlrPlayerStat, VlrRankedTeam, VlrRegion, VlrRound } from "./type";
 
 const BASE_URL = "https://www.vlr.gg";
 
@@ -35,7 +24,7 @@ const fixProtocol = (src: string | undefined): string => {
  * its markup.
  *
  * ```ts
- * import { VLR } from "@windowsed1225/valorant-api";
+ * import { VLR } from "@windowsedd/valorant-api";
  * const vlr = new VLR();
  * const { matches } = await vlr.getUpcomingMatches();
  * ```
@@ -126,7 +115,12 @@ export class VLR {
 				status: clean($card.find(".event-item-desc-item-status").text()),
 				prize_pool: clean($card.find(".mod-prize").text()),
 				dates: clean($card.find(".mod-dates").text()),
-				region: clean($card.find(".mod-location .flag").attr("class")?.replace(/flag|mod-|\s/g, "")),
+				region: clean(
+					$card
+						.find(".mod-location .flag")
+						.attr("class")
+						?.replace(/flag|mod-|\s/g, ""),
+				),
 			});
 		});
 
@@ -273,7 +267,11 @@ export class VLR {
 			const $win = teamOneWon ? sqs.eq(0) : sqs.eq(1).hasClass("mod-win") ? sqs.eq(1) : null;
 			if (!$win) return; // round not played yet
 
-			const file = ($win.find("img").attr("src") ?? "").split("/").pop()?.replace(/\.\w+$/, "") ?? "";
+			const file =
+				($win.find("img").attr("src") ?? "")
+					.split("/")
+					.pop()
+					?.replace(/\.\w+$/, "") ?? "";
 			rounds.push({
 				round: Number(num),
 				winner: teamOneWon ? teamOne : teamTwo,

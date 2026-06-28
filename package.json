@@ -1,10 +1,10 @@
 {
-	"name": "@windowsed1225/valorant-api",
-	"version": "1.1.8",
+	"name": "@windowsedd/valorant-api",
+	"version": "1.0.0",
 	"description": "Unofficial NodeJS library for the VALORANT APIs used in game.",
 	"module": "dist/index.js",
 	"types": "dist/index.d.ts",
-	"author": "windowsed1225",
+	"author": "windowsedd",
 	"keywords": [
 		"valorant",
 		"valorant-api"

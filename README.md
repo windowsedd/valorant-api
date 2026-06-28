@@ -67,7 +67,7 @@ bun add @windowsed1225/valorant-api
 ## Quick Start
 
 ```typescript
-import { API } from "@windowsed1225/valorant-api";
+import { API } from "@windowsedd/valorant-api";
 
 const api = new API();
 
@@ -102,7 +102,7 @@ Authenticate by scanning a QR code with the Riot Mobile app. No password require
 
 ```typescript
 import qrcode from "qrcode";
-import { API } from "@windowsed1225/valorant-api";
+import { API } from "@windowsedd/valorant-api";
 
 const api = new API();
 
@@ -126,7 +126,7 @@ const { login_url, session_cookies, sdk_sid } = await api.qrcode.create();
 Read tokens directly from a running Riot Client / VALORANT process via the local lockfile. Useful for desktop tools.
 
 ```typescript
-import { LocalRiotClientAPI } from "@windowsed1225/valorant-api";
+import { LocalRiotClientAPI } from "@windowsedd/valorant-api";
 
 // Reads C:\Users\<you>\AppData\Local\Riot Games\Riot Client\Config\lockfile
 const local = LocalRiotClientAPI.initFromLockFile();
@@ -165,7 +165,7 @@ await api.init({
 ## API Class
 
 ```typescript
-import { API } from "@windowsed1225/valorant-api";
+import { API } from "@windowsedd/valorant-api";
 const api = new API();
 ```
 
@@ -441,7 +441,7 @@ await api.qrcode.login(countryCode, async (url) => {
 Interfaces with the local `RiotClientServices.exe` HTTP API that runs while VALORANT is open. Useful for desktop overlay tools and local automation.
 
 ```typescript
-import { LocalRiotClientAPI } from "@windowsed1225/valorant-api";
+import { LocalRiotClientAPI } from "@windowsedd/valorant-api";
 
 // Three ways to construct
 const local = LocalRiotClientAPI.initFromLockFile();            // reads default lockfile
@@ -485,7 +485,7 @@ const { data } = await local.getEntitlementsToken();
 The XMPP module provides VALORANT's real-time social layer: friends list, presence updates, and in-game status via the Riot XMPP protocol.
 
 ```typescript
-import { xmpp } from "@windowsed1225/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
 
 const client = new xmpp.ValorantXmppClient({ autoReconnect: true });
 ```
@@ -534,7 +534,7 @@ await client.login({
 await client.login({ local: true });
 
 // Or pass an existing LocalRiotClientAPI instance
-import { LocalRiotClientAPI } from "@windowsed1225/valorant-api";
+import { LocalRiotClientAPI } from "@windowsedd/valorant-api";
 const localClient = LocalRiotClientAPI.initFromLockFile();
 await client.login({ local: localClient });
 ```
@@ -675,7 +675,7 @@ await client.leaveMatchMuc(match.AllMUCName);
 Use builders to customise the XMPP presence stanza your client broadcasts.
 
 ```typescript
-import { xmpp } from "@windowsed1225/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
 
 const { PresenceBuilder, KeystonePresenceBuilder, ValorantPresenceBuilder } = xmpp.Builders;
 
@@ -754,7 +754,7 @@ All fields are optional and merged with defaults.
 ### Maps · Queues · Ranks
 
 ```typescript
-import { xmpp } from "@windowsed1225/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
 
 // Maps — static properties with name, uuid, url
 xmpp.Maps.Ascent.url      // "/Game/Maps/Ascent/Ascent"
@@ -812,7 +812,7 @@ import type {
 
     // Misc
     PlayerInfoResponse, ContractsResponse, getSessionResponse,
-} from "@windowsed1225/valorant-api";
+} from "@windowsedd/valorant-api";
 ```
 
 ---
@@ -822,7 +822,7 @@ import type {
 `VLR` scrapes the public [vlr.gg](https://www.vlr.gg) site. No Riot auth required. Because it parses HTML, shapes can break if vlr.gg changes its markup.
 
 ```typescript
-import { VLR } from "@windowsed1225/valorant-api";
+import { VLR } from "@windowsedd/valorant-api";
 
 const vlr = new VLR();
 ```
@@ -842,7 +842,7 @@ const vlr = new VLR();
 ### Regions (`VlrRegion`)
 
 ```typescript
-import { VLR, VlrRegion } from "@windowsed1225/valorant-api";
+import { VLR, VlrRegion } from "@windowsedd/valorant-api";
 
 const { teams } = await vlr.getRankings(VlrRegion.AsiaPacific);
 ```
@@ -911,7 +911,7 @@ console.log(detail.event_name, detail.prize_pool, detail.teams.map(t => t.team_n
 ## Utilities
 
 ```typescript
-import { utils } from "@windowsed1225/valorant-api";
+import { utils } from "@windowsedd/valorant-api";
 
 // Parse Set-Cookie headers into a key→value object
 const cookies = utils.parseSetCookie(setCookieHeaderArray);
@@ -931,7 +931,7 @@ const header = utils.stringifyCookies({ ssid: "...", sub: "..." });
 UUIDs for in-game item categories, used with store and entitlement endpoints.
 
 ```typescript
-import { ItemType } from "@windowsed1225/valorant-api";
+import { ItemType } from "@windowsedd/valorant-api";
 
 console.log(ItemType.Skins);   // "e7c63390-eda7-46e0-bb7a-a6abdacd2433"
 ```
@@ -955,7 +955,7 @@ console.log(ItemType.Skins);   // "e7c63390-eda7-46e0-bb7a-a6abdacd2433"
 Thrown by all API methods on non-200 responses. Includes the raw response for debugging.
 
 ```typescript
-import { ValError } from "@windowsed1225/valorant-api";
+import { ValError } from "@windowsedd/valorant-api";
 
 try {
     await api.player.getMMR(puuid);
