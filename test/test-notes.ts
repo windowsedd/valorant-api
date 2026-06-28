@@ -19,7 +19,7 @@ await new Promise<void>((resolve) => {
 // roster is populated after login; sendXml(fetchFriends) is already called
 // Wait for the roster event to arrive
 const friends = await new Promise<any[]>((resolve) => {
-    xmpp.on("roster", (roster) => resolve(roster as any[]));
+    xmpp.on("roster", (roster) => resolve(roster));
 });
 
 const withNotes = friends.filter((f: any) => f.note);

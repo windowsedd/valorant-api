@@ -8,7 +8,6 @@ import { formatIq } from "../iq/iq";
 import type { IqOutput } from "../iq/iq";
 import type { ItemObject } from "../models/item";
 import { formatRoster } from "./friends/friends";
-import type { RosterOutput } from "./friends/friends";
 import { formatPresence } from "./presence/presence";
 import type { PresenceOutput } from "./presence/presence";
 import { ValorantAuth } from "./valorant-auth";
@@ -374,7 +373,7 @@ interface ValorantXmppClientEvents {
 	presence: (presence: PresenceOutput) => void;
 	message: (message: messageOutput) => void;
 	matchmessage: (message: matchMessageOutput) => void;
-	roster: (roster: RosterOutput) => void;
+	roster: (friends: Friend[]) => void;
 	iq: (iq: IqOutput) => void;
 	error: (error: Error) => void;
 	incomingRequest: (data: any) => void;
