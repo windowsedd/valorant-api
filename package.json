@@ -1,0 +1,39 @@
+{
+	"name": "@windowsed1225/valorant-api",
+	"version": "1.1.8",
+	"description": "Unofficial NodeJS library for the VALORANT APIs used in game.",
+	"module": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"author": "windowsed1225",
+	"keywords": [
+		"valorant",
+		"valorant-api"
+	],
+	"type": "module",
+	"license": "MIT",
+	"private": false,
+	"scripts": {
+		"build": "tsup src/index.ts --format esm --dts --out-dir dist",
+		"publish": "bun run build && bun publish"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@types/qrcode": "^1.5.5",
+		"bunup": "^0.8.72",
+		"tsup": "^8.5.1"
+	},
+	"peerDependencies": {
+		"typescript": "^5.8.3"
+	},
+	"dependencies": {
+		"@types/express": "^5.0.6",
+		"axios": "^1.12.2",
+		"cheerio": "^1.2.0",
+		"express": "^5.2.1",
+		"fast-xml-parser": "^5.3.0",
+		"open": "^11.0.0",
+		"qrcode": "^1.5.4",
+		"url": "^0.11.4",
+		"uuid": "^11.1.0"
+	}
+}

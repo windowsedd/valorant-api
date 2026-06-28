@@ -1,0 +1,199 @@
+import { load } from "cheerio";
+import axios from "axios";
+import { v5 } from "uuid";
+
+const TRACKER_URL = "https://tracker.gg/valorant/profile/riot";
+
+export type RankType = "Iron" | "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond" | "Ascendant" | "Immortal" | "Radiant";
+
+export interface StatData {
+	name: string;
+	value: string;
+}
+
+export interface UserRank {
+	name: RankType;
+	ranking?: string;
+}
+
+export interface AgentData {
+	name: string;
+	time_played: string;
+	win_percent: string;
+	kd_ratio: string;
+	average_damage: string;
+	average_combat_score: string;
+	average_damage_delta: string;
+}
+
+export interface Weapon {
+	name: string;
+	type: string;
+	hits_breakdown: {
+		head: string;
+		body: string;
+		legs: string;
+	};
+	kills: string;
+}
+
+export interface Map {
+	name: string;
+	wins: number;
+	losses: number;
+}
+
+export interface AccuracyData {
+	hits_breakdown: {
+		head: {
+			hits: number;
+			percentage: string;
+		};
+		body: {
+			hits: number;
+			percentage: string;
+		};
+		legs: {
+			hits: number;
+			percentage: string;
+		};
+	};
+}
+
+export interface UserData {
+	uid: string;
+	username: string;
+	avatar_url: string;
+	current_season?: {
+		rank: string;
+		rating?: string;
+		top_agents: AgentData[];
+		playtime: string;
+		stats: StatData[];
+		matches_played?: string;
+	};
+	peak_season: {
+		rank: string;
+		rating?: string;
+	};
+	matches: string;
+	tracker_score: {
+		score: number;
+		max: number;
+	};
+}
+
+function parseTrackerPage(username: string, UID_NAMESPACE: string, page_html: string) {
+	const $ = load(page_html);
+
+	const segmented = $(".segment-stats");
+	const playtime = segmented.find(".playtime").text().trim();
+	const matches = segmented.find(".matches").text().trim();
+
+	const ranks: UserRank[] = [];
+	$("div.rating-entry > div.rating-entry__rank > div.flex-row > div.rating-entry__rank-info").each((_index, el) => {
+		const $element = $(el);
+
+		let name: any = $element
+			.find("div.value")
+			.text()
+			.replace(/\d+(?:,\d+)*RR/g, "")
+			.trim() as RankType;
+		if (name === "") name = undefined;
+		if (!name) name = $element.find("div.label").text().trim() as RankType;
+
+		let mmr: any = $element.find("div.value").text().replace(name, "").trim();
+		if (!mmr || mmr === "") mmr = undefined;
+
+		ranks.push({ name, ranking: mmr });
+	});
+
+	if (!ranks.length) throw new Error("Unable to gather all information.");
+
+	const [trackerScore, trackerScoreMax] = $(".score__container > div.score__text > div.value")
+		.text()
+		.split("/")
+		.map((x) => x.trim());
+
+	const topAgentRow = $("#app > div.trn-wrapper > div.trn-container > div > main > div.content.no-card-margin > div.site-container.trn-grid.trn-grid--vertical.trn-grid--small > div.trn-grid.container > div.area-main > div.top-agents.area-top-agents > div > div > div.st-content > div");
+	const items = topAgentRow.find("div.st-content__item");
+	const top_agents: AgentData[] = [];
+	items.each((index: any, element: any) => {
+		const $element = $(element);
+		const _info = $element
+			.find("div.value")
+			.toArray()
+			.map((x) => $(x).text());
+
+		top_agents[index] = {
+			name: _info[0],
+			time_played: _info[1],
+			win_percent: _info[2],
+			kd_ratio: _info[3],
+			average_damage: _info[4],
+			average_combat_score: _info[5],
+			average_damage_delta: _info[6],
+		};
+	});
+
+	const curRank = ranks[0];
+	const peakRank = ranks[1];
+	if (!curRank || !peakRank) throw new Error("Unable to gather rank information.");
+
+	const main = $("div.main");
+	const mainData: StatData[] = [];
+
+	const _info = main.find("div.stat > div.wrapper > div.numbers");
+	_info.each((_index, element) => {
+		const _name = $(element).find(".name").text();
+		const _value = $(element).find(".value").text();
+		mainData.push({ name: _name, value: _value });
+	});
+
+	const giantStats = $(".giant-stats");
+	const _giantStats = giantStats.find("div.stat > div.wrapper > div.numbers");
+	_giantStats.each((_index, element) => {
+		const _name = $(element).find(".name").text();
+		const _value = $(element).find(".value").text();
+		mainData.push({ name: _name, value: _value });
+	});
+
+	const avatar_url = $(".user-avatar").find(".user-avatar__image").attr("src");
+	if (!avatar_url) throw new Error("Unable to gather avatar information.");
+
+	return {
+		uid: v5(username, UID_NAMESPACE),
+		username,
+		avatar_url,
+		matches,
+		current_season: {
+			playtime,
+			rank: curRank.name,
+			rating: curRank.ranking,
+			stats: mainData,
+			top_agents,
+		},
+		peak_season: {
+			rank: peakRank.name,
+			rating: peakRank.ranking,
+		},
+		tracker_score: {
+			score: parseInt(trackerScore, 10),
+			max: parseInt(trackerScoreMax, 10),
+		},
+	} satisfies UserData;
+}
+
+export async function getProfileInfo(usernames: string[], UID_NAMESPACE: string) {
+	const _finalData: UserData[] = [];
+	for (const username of usernames) {
+		const res = await axios({
+			method: "GET",
+			url: `${TRACKER_URL}/${encodeURIComponent(username)}/overview`,
+		});
+		const _data = parseTrackerPage(username, UID_NAMESPACE, res.data);
+		if (!_data) return undefined;
+		_finalData.push(_data);
+	}
+	return _finalData;
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Solve hCaptcha</title>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap");
+
+        body {
+            font-family: Roboto, Courier, monospace;
+            margin: 0;
+            background-color: #1f2937;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 100vh;
+            gap: 30px;
+        }
+
+        h1 { color: #f9faf8; }
+
+        #status {
+            color: #9ca3af;
+            font-size: 14px;
+            min-height: 18px;
+        }
+
+        button {
+            background-color: #006400;
+            color: #f9faf8;
+            border: none;
+            padding: 10px 20px;
+            width: 150px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: background-color 0.2s ease;
+            margin-top: 30px;
+        }
+
+        button:hover { background-color: #183d3d; }
+        button:disabled { background-color: #374151; cursor: not-allowed; }
+
+        .h-captcha { min-height: 94px; }
+    </style>
+    <script>
+        let widgetId = null;
+        let busy = false;
+
+        window.onHcaptchaLoad = async () => {
+            const widgetEl = document.getElementById("hcaptcha-widget");
+
+            // Fetch rqdata BEFORE rendering so it can be applied with no interactive gap.
+            // If the widget is solved without the enterprise rqdata, Riot rejects the token
+            // with "captcha_not_allowed" (the token ends up bound to 127.0.0.1, not Riot).
+            let rqdata = "";
+            try {
+                rqdata = await (await fetch("/rqdata")).text();
+            } catch (_) {}
+
+            widgetId = hcaptcha.render(widgetEl, {
+                sitekey:            widgetEl.dataset.sitekey,
+                host:               widgetEl.dataset.host,
+                theme:              "dark",
+                callback:           token => submit(token),
+                "expired-callback": () => { setStatus("Expired — please solve again."); hcaptcha.reset(widgetId); },
+                "error-callback":   () => { setStatus("Error — please try again."); },
+            });
+
+            if (rqdata) {
+                hcaptcha.setData(widgetId, { rqdata });
+            } else {
+                setStatus("Warning: missing rqdata — Riot may reject this captcha.");
+                return;
+            }
+
+            setStatus("");
+        };
+
+        window.onload = () => {
+            document.getElementById("hcaptcha-form").onsubmit = e => {
+                e.preventDefault();
+                if (widgetId === null) { setStatus("Captcha still loading…"); return; }
+                const token = hcaptcha.getResponse(widgetId);
+                if (!token) { setStatus("Please complete the hCaptcha first."); return; }
+                submit(token);
+            };
+        };
+
+        const setStatus = msg => { document.getElementById("status").textContent = msg; };
+        const setBusy   = state => { busy = state; document.getElementById("submit-btn").disabled = state; };
+
+        const submit = async token => {
+            if (busy) return;
+            setBusy(true);
+            setStatus("Verifying…");
+            try {
+                const res = await fetch("/token", { method: "POST", body: token });
+                if (res.ok) { setStatus("Done!"); window.close(); return; }
+            } catch (_) {}
+            hcaptcha.reset(widgetId);
+            setBusy(false);
+            setStatus("Verification failed — please try again.");
+        };
+    </script>
+    <script src="https://js.hcaptcha.com/1/api.js?onload=onHcaptchaLoad&render=explicit" async defer></script>
+</head>
+<body>
+    <h1>Solve the hCaptcha to continue</h1>
+    <form id="hcaptcha-form">
+        <div id="hcaptcha-widget" class="h-captcha" data-sitekey="SITE_KEY" data-host="HOST"></div>
+        <p id="status">Loading captcha…</p>
+        <button id="submit-btn" type="submit">Continue</button>
+    </form>
+</body>
+</html>
