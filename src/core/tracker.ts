@@ -126,13 +126,13 @@ function parseTrackerPage(username: string, UID_NAMESPACE: string, page_html: st
 			.map((x) => $(x).text());
 
 		top_agents[index] = {
-			name: _info[0],
-			time_played: _info[1],
-			win_percent: _info[2],
-			kd_ratio: _info[3],
-			average_damage: _info[4],
-			average_combat_score: _info[5],
-			average_damage_delta: _info[6],
+			name: _info[0] ?? "",
+			time_played: _info[1] ?? "",
+			win_percent: _info[2] ?? "",
+			kd_ratio: _info[3] ?? "",
+			average_damage: _info[4] ?? "",
+			average_combat_score: _info[5] ?? "",
+			average_damage_delta: _info[6] ?? "",
 		};
 	});
 
@@ -178,8 +178,8 @@ function parseTrackerPage(username: string, UID_NAMESPACE: string, page_html: st
 			rating: peakRank.ranking,
 		},
 		tracker_score: {
-			score: parseInt(trackerScore, 10),
-			max: parseInt(trackerScoreMax, 10),
+			score: parseInt(trackerScore ?? "0", 10),
+			max: parseInt(trackerScoreMax ?? "0", 10),
 		},
 	} satisfies UserData;
 }
