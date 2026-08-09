@@ -8,10 +8,10 @@ This guide covers breaking changes from the old flat API to the current namespac
 
 ```ts
 // Before
-import { API, ValError, QRCodeAuth } from "@windowsed1225/valorant-api";
+import { API, ValError, QRCodeAuth } from "@windowsedd/valorant-api";
 
 // After
-import { API, ValError, QRAuth, version } from "@windowsed1225/valorant-api";
+import { API, ValError, QRAuth, version } from "@windowsedd/valorant-api";
 ```
 
 | Old | New |
@@ -72,7 +72,7 @@ await api.auth.getRegion();
 
 ```ts
 // Before — manual class + polling loop
-import { QRCodeAuth } from "@windowsed1225/valorant-api";
+import { QRCodeAuth } from "@windowsedd/valorant-api";
 const qr = new QRCodeAuth();
 const { login_url, session_cookies, sdk_sid } = await qr.create_session();
 showQr(login_url);
@@ -209,7 +209,7 @@ All API methods now **throw `ValError`** on unexpected HTTP status codes instead
 const mmr = await api.getPlayerMMR(puuid); // returned garbage if HTTP 403
 
 // After — throws ValError on non-200
-import { ValError } from "@windowsed1225/valorant-api";
+import { ValError } from "@windowsedd/valorant-api";
 try {
     const mmr = await api.player.getMMR(puuid);
 } catch (e) {
@@ -228,7 +228,7 @@ try {
 // Before — no version available at runtime
 
 // After
-import { version } from "@windowsed1225/valorant-api";
+import { version } from "@windowsedd/valorant-api";
 console.log(version); // "1.1.6"
 ```
 
@@ -238,7 +238,7 @@ console.log(version); // "1.1.6"
 
 ```ts
 // ── BEFORE ────────────────────────────────────────────────────
-import { API, QRCodeAuth } from "@windowsed1225/valorant-api";
+import { API, QRCodeAuth } from "@windowsedd/valorant-api";
 
 const api = new API();
 await api.cookiesReAuth("ssid=...;");
@@ -249,7 +249,7 @@ const shop    = await api.getStoreOffers(api.data.puuid!);
 const party   = await api.getPartyByPlayer(api.data.puuid!);
 
 // ── AFTER ─────────────────────────────────────────────────────
-import { API, version } from "@windowsed1225/valorant-api";
+import { API, version } from "@windowsedd/valorant-api";
 console.log("using", version);
 
 const api = new API();

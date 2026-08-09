@@ -26,10 +26,10 @@ bun add @windowsed1225/valorant-api
 ## Imports
 
 ```ts
-import { API, ValError, QRAuth, version } from "@windowsed1225/valorant-api";
-import { xmpp } from "@windowsed1225/valorant-api";
-import { ItemType } from "@windowsed1225/valorant-api";
-import { local } from "@windowsed1225/valorant-api";
+import { API, ValError, QRAuth, version } from "@windowsedd/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
+import { ItemType } from "@windowsedd/valorant-api";
+import { local } from "@windowsedd/valorant-api";
 ```
 
 ---
@@ -37,6 +37,7 @@ import { local } from "@windowsed1225/valorant-api";
 ## Authentication — pick one
 
 ### 1. Cookie reauth (most common)
+
 ```ts
 const api = new API();
 await api.auth.cookieReauth("ssid=...;");
@@ -44,6 +45,7 @@ await api.auth.cookieReauth("ssid=...;");
 ```
 
 ### 2. QR code (no password needed)
+
 ```ts
 import qrcode from "qrcode";
 const api = new API();
@@ -55,14 +57,16 @@ await api.qrcode.login(countryCode, async (url) => {
 ```
 
 ### 3. Local Riot Client (VALORANT must be running)
+
 ```ts
-import { local } from "@windowsed1225/valorant-api";
+import { local } from "@windowsedd/valorant-api";
 const client = local.LocalRiotClientAPI.initFromLockFile();
 const { data } = await client.getEntitlementsToken();
 // data.accessToken, data.token (entitlements JWT), data.subject (puuid)
 ```
 
 ### 4. Manual tokens
+
 ```ts
 const api = new API();
 await api.init({ accessToken, entitlementsToken, puuid, region: "ap" });
@@ -122,7 +126,7 @@ await api.getConfig(api.region!)        // client config
 All API methods throw `ValError` on unexpected HTTP status — never swallow errors silently:
 
 ```ts
-import { ValError } from "@windowsed1225/valorant-api";
+import { ValError } from "@windowsedd/valorant-api";
 
 try {
     const mmr = await api.player.getMMR(puuid);
@@ -139,7 +143,7 @@ try {
 ## XMPP (friends, presence, chat)
 
 ```ts
-import { xmpp } from "@windowsed1225/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
 
 const client = new xmpp.ValorantXmppClient({ autoReconnect: true });
 
@@ -175,7 +179,7 @@ api.data.entitlements_token // Entitlements JWT
 api.region                  // "ap" | "na" | "eu" | "br" | "kr" | "latam"
 api.client_version          // e.g. "release-09.01-shipping-..."
 
-import { version } from "@windowsed1225/valorant-api";
+import { version } from "@windowsedd/valorant-api";
 console.log(version);       // package version string
 ```
 
@@ -184,6 +188,7 @@ console.log(version);       // package version string
 ## Reference
 
 Read `references/api-reference.md` for:
+
 - Full method tables for every namespace
 - LocalRiotClientAPI full API
 - ItemType enum values

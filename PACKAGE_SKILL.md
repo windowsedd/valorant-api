@@ -13,7 +13,7 @@ npm install @windowsed1225/valorant-api
 ## Exports
 
 ```ts
-import { API, ValError, QRCodeAuth, LocalRiotClientAPI, ItemType, utils, xmpp } from "@windowsed1225/valorant-api";
+import { API, ValError, QRCodeAuth, LocalRiotClientAPI, ItemType, utils, xmpp } from "@windowsedd/valorant-api";
 ```
 
 ---
@@ -23,7 +23,7 @@ import { API, ValError, QRCodeAuth, LocalRiotClientAPI, ItemType, utils, xmpp } 
 ### 1. Cookie Re-auth (recommended)
 
 ```ts
-import { API } from "@windowsed1225/valorant-api";
+import { API } from "@windowsedd/valorant-api";
 
 const api = new API();
 await api.auth.cookieReauth("ssid=...; clid=...; sub=...");
@@ -34,7 +34,7 @@ await api.auth.cookieReauth("ssid=...; clid=...; sub=...");
 
 ```ts
 import qrcode from "qrcode";
-import { API } from "@windowsed1225/valorant-api";
+import { API } from "@windowsedd/valorant-api";
 
 const api = new API();
 
@@ -55,7 +55,7 @@ const { login_url, session_cookies, sdk_sid } = await api.qrcode.create();
 ### 3. Local Riot Client (lockfile)
 
 ```ts
-import { LocalRiotClientAPI } from "@windowsed1225/valorant-api";
+import { LocalRiotClientAPI } from "@windowsedd/valorant-api";
 
 const local = LocalRiotClientAPI.initFromLockFile();
 const { data } = await local.getEntitlementsToken();
@@ -307,7 +307,7 @@ await api.qrcode.login(countryCode, async (url) => {
 Interfaces with the local `RiotClientServices.exe` HTTP API while VALORANT is running.
 
 ```ts
-import { LocalRiotClientAPI } from "@windowsed1225/valorant-api";
+import { LocalRiotClientAPI } from "@windowsedd/valorant-api";
 
 const local = LocalRiotClientAPI.initFromLockFile();    // reads default lockfile
 const local = new LocalRiotClientAPI("127.0.0.1", "port", "riot", "password");
@@ -353,7 +353,7 @@ api.client_platform         // platform header object
 ## Error Handling
 
 ```ts
-import { ValError } from "@windowsed1225/valorant-api";
+import { ValError } from "@windowsedd/valorant-api";
 
 try {
   const mmr = await api.player.getMMR(puuid);
@@ -371,7 +371,7 @@ try {
 ## XMPP (Friends & Presence)
 
 ```ts
-import { xmpp } from "@windowsed1225/valorant-api";
+import { xmpp } from "@windowsedd/valorant-api";
 
 const client = new xmpp.ValorantXmppClient({ autoReconnect: true });
 ```

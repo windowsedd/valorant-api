@@ -62,24 +62,12 @@ export class LocalRiotClientAPI {
 	 * @param launchProduct Game to launch after login: 'valorant' or 'league_of_legends' (invalid value prevents launch)
 	 * @param launchPatchline Patchline, usually 'live'
 	 */
-	static launch(
-		path: string | null = null,
-		appPort: string = "12345",
-		appListenAddress: string = "127.0.0.1",
-		launchProduct: string = "test",
-		launchPatchline: string = "test"
-	): ChildProcess {
+	static launch(path: string | null = null, appPort: string = "12345", appListenAddress: string = "127.0.0.1", launchProduct: string = "test", launchPatchline: string = "test"): ChildProcess {
 		if (!path) {
 			path = `C:\\Riot Games\\Riot Client\\RiotClientServices.exe`;
 		}
 
-		return spawn(path, [
-			`--launch-product=${launchProduct}`,
-			`--launch-patchline=${launchPatchline}`,
-			`--insecure`,
-			`--app-port=${appPort}`,
-			`--app-listen-address=${appListenAddress}`,
-		]);
+		return spawn(path, [`--launch-product=${launchProduct}`, `--launch-patchline=${launchPatchline}`, `--insecure`, `--app-port=${appPort}`, `--app-listen-address=${appListenAddress}`]);
 	}
 
 	/**
@@ -177,5 +165,9 @@ export class LocalRiotClientAPI {
 
 	getChatHistory(cid?: string): Promise<AxiosResponse<ChatHistoryResponse>> {
 		return this.client.get("/chat/v6/messages", { params: cid ? { cid } : undefined });
+	}
+
+	getHelp(): Promise<AxiosResponse> {
+		return this.client.post("/help");
 	}
 }

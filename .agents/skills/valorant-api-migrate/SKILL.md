@@ -14,17 +14,17 @@ description: >
 
 ## Imports
 
-| Old | New |
-| --- | --- |
-| `QRCodeAuth` | `QRAuth` |
-| *(no version export)* | `version` |
+| Old                   | New       |
+| --------------------- | --------- |
+| `QRCodeAuth`          | `QRAuth`  |
+| _(no version export)_ | `version` |
 
 ```ts
 // Before
-import { API, ValError, QRCodeAuth } from "@windowsed1225/valorant-api";
+import { API, ValError, QRCodeAuth } from "@windowsedd/valorant-api";
 
 // After
-import { API, ValError, QRAuth, version } from "@windowsed1225/valorant-api";
+import { API, ValError, QRAuth, version } from "@windowsedd/valorant-api";
 ```
 
 ---
@@ -139,7 +139,7 @@ The old API silently returned garbage data on HTTP errors. The new API **throws 
 const mmr = await api.getPlayerMMR(puuid);
 
 // After — explicit throw
-import { ValError } from "@windowsed1225/valorant-api";
+import { ValError } from "@windowsedd/valorant-api";
 try {
     const mmr = await api.player.getMMR(puuid);
 } catch (e) {
@@ -156,7 +156,7 @@ try {
 
 ```ts
 // ── BEFORE ────────────────────────────────────────────────────
-import { API, QRCodeAuth } from "@windowsed1225/valorant-api";
+import { API, QRCodeAuth } from "@windowsedd/valorant-api";
 const api = new API();
 await api.cookiesReAuth("ssid=...;");
 const mmr     = await api.getPlayerMMR(api.data.puuid!);
@@ -165,7 +165,7 @@ const shop    = await api.getStoreOffers(api.data.puuid!);
 const party   = await api.getPartyByPlayer(api.data.puuid!);
 
 // ── AFTER ─────────────────────────────────────────────────────
-import { API, version } from "@windowsed1225/valorant-api";
+import { API, version } from "@windowsedd/valorant-api";
 console.log("using", version);
 const api = new API();
 await api.auth.cookieReauth("ssid=...;");
