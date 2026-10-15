@@ -1,6 +1,6 @@
 [package]
 name = "windowsedd-valorant-api"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Unofficial Rust client for the VALORANT in-game APIs, Riot XMPP social layer, local Riot Client access, and vlr.gg esports data."
 license = "MIT"
