@@ -16,3 +16,6 @@ export * from "./store/type";
 export * from "./restrictions/type";
 export * from "./local/type";
 export * from "./xmpp/type";
+export * from "./goldstars/type";
+export * from "./activities/type";
+export * from "./mailbox/type";

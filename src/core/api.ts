@@ -56,13 +56,16 @@ import type { ValorantApiVersion } from "../types/valorant-api";
 import type { MatchDetailsResponse } from "../typing/match/type";
 import type { PartyTokenResponse } from "../typing/party/type";
 import type { PenaltiesResponse, PlayerAvoidListResponse, PlayerInterventionsResponse, PlayerReportTokenResponse } from "../typing/restrictions/type";
+import type { GoldstarsResponse, PlayerGoldstarsResponse } from "../typing/goldstars/type";
+import type { ActivityLookupBody, ActivityLookupResponse, SharedJoinLinkResponse } from "../typing/activities/type";
+import type { Mail, MailboxQuery, MailboxResponse } from "../typing/mailbox/type";
 import { extractTokensFromUri, parseSetCookie, stringifyCookies } from "../utils";
 import { ValError } from "./error";
 import { fetch } from "./request";
 import { QRAuth } from "./qr-auth";
 
-function assertOk(req: { statusCode: number }, label: string, expected = 200): void {
-	if (req.statusCode !== expected) {
+function assertOk(req: { statusCode: number }, label: string, expected: number | number[] = 200): void {
+	if (!(Array.isArray(expected) ? expected : [expected]).includes(req.statusCode)) {
 		throw new ValError({ name: "API_ERROR", message: `${label} returned HTTP ${req.statusCode}`, data: req });
 	}
 }
@@ -226,6 +229,11 @@ class Namespace {
 	protected get pregame() { return this.api.getPlayerDataPregameURL(this.api.region as region); }
 	protected get core() { return this.api.getCoreGameDataServiceURL(this.api.region as region); }
 	protected get h() { return this.api.generateRequestHeaders(); }
+	/** SGP cluster base URL, e.g. `https://usw2.pp.sgp.pvp.net` */
+	protected get sgp() {
+		const clusterMap: Record<string, string> = { eu: "euc1", na: "usw2", br: "usw2", latam: "usw2", pbe: "usw2", ap: "apse1", kr: "apne1" };
+		return `https://${clusterMap[this.api.region as string] ?? "usw2"}.pp.sgp.pvp.net`;
+	}
 }
 
 class MatchesNamespace extends Namespace {
@@ -254,10 +262,8 @@ class MatchesNamespace extends Namespace {
 	}
 
 	async getReplayInfo(puuid: string, type: MatchReplayInfoType, matchIds: string[]): Promise<MatchReplayInfoResponse> {
-		const clusterMap: Record<string, string> = { eu: "euc1", na: "usw2", br: "usw2", latam: "usw2", ap: "apse1", kr: "apne1" };
-		const cluster = clusterMap[this.api.region as string] ?? "usw2";
 		const query = matchIds.map((id) => `id=${encodeURIComponent(id)}`).join("&");
-		const req = await fetch(`https://${cluster}.pp.sgp.pvp.net/match-history-query/v3/products/valorant/players/${puuid}/infoTypes/${type}?${query}`, {
+		const req = await fetch(this.sgp + `/match-history-query/v3/products/valorant/players/${puuid}/infoTypes/${type}?${query}`, {
 			headers: this.h,
 		});
 		assertOk(req, "matches.getReplayInfo");
@@ -828,6 +834,74 @@ class RestrictionsNamespace extends Namespace {
 	}
 }
 
+class GoldstarsNamespace extends Namespace {
+	/** Every goldstar (post-match medal) definition. Same for all players; safe to cache long-term. */
+	async getAll(): Promise<GoldstarsResponse> {
+		const req = await fetch(this.pd + `/goldstars/v1/goldstars`, { headers: this.h });
+		assertOk(req, "goldstars.getAll");
+		return JSON.parse(req.body) as GoldstarsResponse;
+	}
+
+	/** Per-act goldstar summaries and recent match goldstars for any player. */
+	async getPlayer(puuid: string): Promise<PlayerGoldstarsResponse> {
+		const req = await fetch(this.pd + `/goldstars/v1/players/${puuid}`, { headers: this.h });
+		assertOk(req, "goldstars.getPlayer");
+		return JSON.parse(req.body) as PlayerGoldstarsResponse;
+	}
+}
+
+class ActivitiesNamespace extends Namespace {
+	/** Resolve a party's activity ID (needed for join links). */
+	async lookup(partyId: string): Promise<ActivityLookupResponse> {
+		const body: ActivityLookupBody = { product: "valorant", party: partyId };
+		const req = await fetch(this.sgp + `/activities/v1/lookup`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify(body),
+		});
+		assertOk(req, "activities.lookup");
+		return JSON.parse(req.body) as ActivityLookupResponse;
+	}
+
+	/** Create a shareable join code / `smartUrl` for an activity. */
+	async createJoinLink(activityId: string): Promise<SharedJoinLinkResponse> {
+		const req = await fetch(this.sgp + `/activities/v1/${activityId}/join-codes/shared`, { method: "POST", headers: this.h });
+		assertOk(req, "activities.createJoinLink", [200, 201]);
+		return JSON.parse(req.body) as SharedJoinLinkResponse;
+	}
+
+	/** Revoke an activity's shared join code. */
+	async disableJoinLink(activityId: string): Promise<void> {
+		const req = await fetch(this.sgp + `/activities/v1/${activityId}/join-codes/shared`, { method: "DELETE", headers: this.h });
+		assertOk(req, "activities.disableJoinLink", [200, 204]);
+	}
+}
+
+class MailboxNamespace extends Namespace {
+	/** In-game mail for the authenticated player (`puuid` must be your own). */
+	async getAll(puuid: string, query: MailboxQuery = {}): Promise<MailboxResponse> {
+		const params = new URLSearchParams();
+		if (query.count !== undefined) params.set("count", String(query.count));
+		if (query.startIndex !== undefined) params.set("startIndex", String(query.startIndex));
+		for (const state of query.includedStates ?? []) params.append("includedStates", state);
+		const qs = params.toString();
+		const req = await fetch(this.sgp + `/mailbox/v1/${puuid}/product/valorant${qs ? `?${qs}` : ""}`, { headers: this.h });
+		assertOk(req, "mailbox.getAll");
+		return JSON.parse(req.body) as MailboxResponse;
+	}
+
+	async get(puuid: string, mailId: string): Promise<Mail> {
+		const req = await fetch(this.sgp + `/mailbox/v1/${puuid}/mail/${mailId}`, { headers: this.h });
+		assertOk(req, "mailbox.get");
+		return JSON.parse(req.body) as Mail;
+	}
+
+	async delete(puuid: string, mailId: string): Promise<void> {
+		const req = await fetch(this.sgp + `/mailbox/v1/${puuid}/mail/${mailId}`, { method: "DELETE", headers: this.h });
+		assertOk(req, "mailbox.delete", [200, 204]);
+	}
+}
+
 class QRCodeNamespace {
 	private qr: QRAuth;
 	constructor(private api: API) {
@@ -888,6 +962,9 @@ export class API {
 	public esport: EsportsNamespace;
 	public premier: PremierNamespace;
 	public restrictions: RestrictionsNamespace;
+	public goldstars: GoldstarsNamespace;
+	public activities: ActivitiesNamespace;
+	public mailbox: MailboxNamespace;
 	public qrcode: QRCodeNamespace;
 
 	constructor() {
@@ -920,6 +997,9 @@ export class API {
 		this.esport = new EsportsNamespace(this);
 		this.premier = new PremierNamespace(this);
 		this.restrictions = new RestrictionsNamespace(this);
+		this.goldstars = new GoldstarsNamespace(this);
+		this.activities = new ActivitiesNamespace(this);
+		this.mailbox = new MailboxNamespace(this);
 		this.qrcode = new QRCodeNamespace(this);
 	}
 

@@ -127,6 +127,18 @@ impl RawResponse {
         }
         Ok(())
     }
+
+    /// Like [`assert_ok`](Self::assert_ok), but accepts any of several status codes.
+    pub fn assert_ok_any(&self, label: &'static str, expected: &[u16]) -> Result<(), ValError> {
+        if !expected.contains(&self.status) {
+            return Err(ValError::UnexpectedStatus {
+                label,
+                status: self.status,
+                body: self.body_str().into_owned(),
+            });
+        }
+        Ok(())
+    }
 }
 
 /// HTTPS client with two TLS profiles, matching `request.ts`'s `minVersion`/`rejectUnauthorized`

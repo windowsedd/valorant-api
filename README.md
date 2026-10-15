@@ -28,6 +28,9 @@
   - [api.esport](#apiesport)
   - [api.premier](#apipremier)
   - [api.restrictions](#apirestrictions)
+  - [api.goldstars](#apigoldstars)
+  - [api.activities](#apiactivities)
+  - [api.mailbox](#apimailbox)
   - [api.qrcode](#apiqrcode)
   - [Misc methods](#misc-methods)
 - [LocalRiotClientAPI](#localriotclientapi)
@@ -400,6 +403,62 @@ const avoidList     = await api.restrictions.getPlayerAvoidList();
 
 const reportToken   = await api.restrictions.getPlayerReportToken(matchId, offenderPuuid);
 console.log(reportToken.Token); // signed JWT
+```
+
+---
+
+### `api.goldstars`
+
+| Method | Description |
+| --- | --- |
+| `getAll()` | Every goldstar (post-match medal) definition — `id` + internal name `tempT` |
+| `getPlayer(puuid)` | Per-act goldstar summaries (`tempS`) and recent match goldstars (`tempM`) for any player |
+
+```typescript
+const defs     = await api.goldstars.getAll();
+const names    = Object.fromEntries(defs.map((g) => [g.id, g.tempT])); // e.g. "MVP", "TopFrag"
+const mine     = await api.goldstars.getPlayer(puuid);
+for (const match of mine.tempM) {
+  for (const [id, stat] of Object.entries(match.tempP[puuid]?.tempA ?? {})) {
+    console.log(new Date(match.tempG), names[id], Math.round(stat.tempV));
+  }
+}
+```
+
+> Response keys are obfuscated by Riot and can change between client builds. `tempM[].id` is always empty — match to history entries by start time (`tempG`).
+
+---
+
+### `api.activities`
+
+| Method | Description |
+| --- | --- |
+| `lookup(partyId)` | Resolve a party's `activityId` |
+| `createJoinLink(activityId)` | Create a shareable join code + `smartUrl` |
+| `disableJoinLink(activityId)` | Revoke the shared join code |
+
+```typescript
+const { CurrentPartyID } = await api.party.getByPlayer(puuid);
+const { activityId }     = await api.activities.lookup(CurrentPartyID);
+const link               = await api.activities.createJoinLink(activityId);
+console.log(link.joinCode, link.smartUrl, link.expiresAt);
+await api.activities.disableJoinLink(activityId);
+```
+
+---
+
+### `api.mailbox`
+
+| Method | Description |
+| --- | --- |
+| `getAll(puuid, { count?, startIndex?, includedStates? })` | In-game mail for your own account (e.g. report feedback) |
+| `get(puuid, mailId)` | One mail item |
+| `delete(puuid, mailId)` | Delete a mail item |
+
+```typescript
+const mails = await api.mailbox.getAll(puuid, { count: 50, includedStates: ["NEW", "READ"] });
+for (const mail of mails) console.log(mail.state, JSON.parse(mail.message));
+await api.mailbox.delete(puuid, mails[0].mailId);
 ```
 
 ---

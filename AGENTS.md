@@ -36,6 +36,7 @@ Prefer the namespaced API. Do not reintroduce old flat methods unless explicitly
 - Auth `api.auth.*`, Player `api.player.*`, Matches `api.matches.*`, Store `api.store.*`, Party `api.party.*`
 - Agent select `api.pregame.*`, Live match `api.coregame.*`, Custom games `api.customgame.*`
 - Esports `api.esport.*`, Premier `api.premier.*`, Restrictions `api.restrictions.*`, QR auth `api.qrcode.*`
+- Goldstars `api.goldstars.*`, Activities/join links `api.activities.*`, Mailbox `api.mailbox.*` (activities + mailbox use the SGP cluster via the `sgp` getter)
 
 Root exports: `API`, `ValError`, `QRAuth`, `VLR`, `region`, `ItemType`, `utils`, `xmpp`, `local`, `typing/*`, vlr types, and `version`.
 

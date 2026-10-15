@@ -15,9 +15,9 @@ use crate::region::Region;
 use crate::typing::config::{ConfigResponse, FetchContentResponse};
 use crate::typing::version::{ValorantApiVersion, ValorantApiVersionData};
 use namespaces::{
-    AuthNamespace, CoreGameNamespace, CustomGameNamespace, EsportsNamespace, MatchesNamespace,
-    PartyNamespace, PlayerNamespace, PregameNamespace, PremierNamespace, QrCodeNamespace,
-    RestrictionsNamespace, StoreNamespace,
+    ActivitiesNamespace, AuthNamespace, CoreGameNamespace, CustomGameNamespace, EsportsNamespace,
+    GoldstarsNamespace, MailboxNamespace, MatchesNamespace, PartyNamespace, PlayerNamespace,
+    PregameNamespace, PremierNamespace, QrCodeNamespace, RestrictionsNamespace, StoreNamespace,
 };
 use reqwest::header::{HeaderMap, HeaderValue};
 use session::DEFAULT_USER_AGENT;
@@ -77,6 +77,15 @@ impl Api {
     }
     pub fn restrictions(&self) -> RestrictionsNamespace<'_> {
         RestrictionsNamespace { api: self }
+    }
+    pub fn goldstars(&self) -> GoldstarsNamespace<'_> {
+        GoldstarsNamespace { api: self }
+    }
+    pub fn activities(&self) -> ActivitiesNamespace<'_> {
+        ActivitiesNamespace { api: self }
+    }
+    pub fn mailbox(&self) -> MailboxNamespace<'_> {
+        MailboxNamespace { api: self }
     }
     pub fn qrcode(&self) -> QrCodeNamespace<'_> {
         QrCodeNamespace { api: self }
@@ -147,6 +156,20 @@ impl Api {
 
     pub(crate) async fn core_url(&self) -> Result<String, ValError> {
         Ok(format!("{}/core-game", self.glz_url().await?))
+    }
+
+    /// SGP cluster base URL (`https://{cluster}.pp.sgp.pvp.net`), mapped from the region.
+    pub(crate) async fn sgp_url(&self) -> Result<String, ValError> {
+        let cluster = match self.require_region().await? {
+            Region::Europe => "euc1",
+            Region::NorthAmerica
+            | Region::Brazil
+            | Region::LatinAmerica
+            | Region::PublicBetaEnvironment => "usw2",
+            Region::AsiaPacific => "apse1",
+            Region::Korea => "apne1",
+        };
+        Ok(format!("https://{cluster}.pp.sgp.pvp.net"))
     }
 
     pub(crate) async fn require_region(&self) -> Result<Region, ValError> {

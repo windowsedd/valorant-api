@@ -62,22 +62,14 @@ impl<'a> MatchesNamespace<'a> {
         resp.json("matches.getLeaderboard")
     }
 
-    /// Port of `matches.getReplayInfo`, including the region -> SGP cluster hostname map
-    /// (api.ts:257).
+    /// Port of `matches.getReplayInfo` (SGP cluster resolved via `Api::sgp_url`).
     pub async fn get_replay_info(
         &self,
         puuid: &str,
         kind: MatchReplayInfoType,
         match_ids: &[String],
     ) -> Result<MatchReplayInfoResponse, ValError> {
-        let region = self.api.require_region().await?;
-        let cluster = match region.as_str() {
-            "eu" => "euc1",
-            "na" | "br" | "latam" => "usw2",
-            "ap" => "apse1",
-            "kr" => "apne1",
-            _ => "usw2",
-        };
+        let sgp = self.api.sgp_url().await?;
         let query = match_ids
             .iter()
             .map(|id| format!("id={}", urlencoding::encode(id)))
@@ -85,7 +77,7 @@ impl<'a> MatchesNamespace<'a> {
             .join("&");
         let kind = kind.as_str();
         let url = format!(
-            "https://{cluster}.pp.sgp.pvp.net/match-history-query/v3/products/valorant/players/{puuid}/infoTypes/{kind}?{query}"
+            "{sgp}/match-history-query/v3/products/valorant/players/{puuid}/infoTypes/{kind}?{query}"
         );
         let req = RequestSpec::get(url).header_map(self.api.auth_headers().await?);
         let resp = self.api.http.send(req, false).await?;
