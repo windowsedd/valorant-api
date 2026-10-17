@@ -1,6 +1,6 @@
 {
 	"name": "@windowsedd/valorant-api",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Unofficial NodeJS library for the VALORANT APIs used in game.",
 	"module": "dist/index.js",
 	"types": "dist/index.d.ts",
@@ -14,7 +14,7 @@
 	"private": false,
 	"scripts": {
 		"build": "tsup src/index.ts --format esm --dts --out-dir dist",
-		"publish": "bun run build && bun publish"
+		"release": "bun run build && bun publish"
 	},
 	"devDependencies": {
 		"@types/bun": "latest",
