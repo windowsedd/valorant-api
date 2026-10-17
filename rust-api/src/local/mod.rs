@@ -10,6 +10,7 @@ mod lockfile;
 pub use client::LocalRiotClientApi;
 pub use lockfile::LockFile;
 
+#[cfg(target_os = "windows")]
 use crate::error::ValError;
 
 /// Read the local RiotClientServices lockfile and construct a [`LocalRiotClientApi`] from it
