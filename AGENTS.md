@@ -11,7 +11,7 @@ Knowledge base for AI agents working in this repository.
 - Install: `bun install`
 - Type-check: `bun x tsc --noEmit`
 - Build: `bun run build` (`tsup src/index.ts --format esm --dts --out-dir dist`)
-- Publish: bump `package.json` and/or `rust-api/Cargo.toml` and push to `master` — `.github/workflows/publish.yml` publishes any version not yet on npm/crates.io, then creates the tag + GitHub Release (`v1.2.3` for npm, `crate-v0.1.2` for the crate). Secrets: `NPM_TOKEN`, `CARGO_REGISTRY_TOKEN`. Locally: `bun run release`.
+- Publish: bump `package.json` and/or `rust-api/Cargo.toml` and push to `master` — `.github/workflows/publish.yml` publishes any version not yet on npm/crates.io, then creates the tag + GitHub Release (`v1.2.3` for npm, `crate-v0.1.2` for the crate). npm uses trusted publishing (OIDC, no token); crates.io uses secret `CARGO_REGISTRY_TOKEN`. Locally: `bun run release`.
 
 `tsconfig.json` is strict, uses `moduleResolution: "bundler"`, and has `noEmit: true`.
 
