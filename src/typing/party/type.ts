@@ -107,3 +107,14 @@ export type PartyTokenResponse = {
 	Token: string;
 	Room: string;
 };
+
+export type SoloExperienceGameType = "BotTrainingMatch" | "ShootingRange" | "NewPlayerExperience" | "WatchReplay" | "ReplayNewPlayerExperience";
+
+export type StartSoloExperienceBody = {
+	gameType: SoloExperienceGameType;
+	/** Empty for most game types, e.g. `Aimbots_spawn` for `ShootingRange` */
+	module: string;
+};
+
+/** `TeamOne` = attackers, `TeamTwo` = defenders */
+export type CustomGameTeam = "TeamOne" | "TeamTwo" | "TeamSpectate" | "TeamOneCoaches" | "TeamTwoCoaches";

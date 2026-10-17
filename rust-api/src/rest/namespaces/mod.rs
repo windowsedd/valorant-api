@@ -2,6 +2,7 @@
 
 mod activities;
 mod auth;
+mod bloomline;
 mod coregame;
 mod customgame;
 mod esport;
@@ -18,6 +19,7 @@ mod store;
 
 pub use activities::ActivitiesNamespace;
 pub use auth::AuthNamespace;
+pub use bloomline::BloomlineNamespace;
 pub use coregame::CoreGameNamespace;
 pub use customgame::CustomGameNamespace;
 pub use esport::EsportsNamespace;

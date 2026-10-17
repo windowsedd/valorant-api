@@ -4,8 +4,10 @@
 
 use crate::error::ValError;
 use crate::typing::local::{
-    ChatConversationsResponse, ChatHistoryResponse, ChatMessageType, ChatParticipantsResponse,
-    LocalEntitlementsTokenResponse, SendChatBody,
+    AccountAliasResponse, ChatConversationsResponse, ChatHistoryResponse, ChatMessageType,
+    ChatParticipantsResponse, ChatSessionResponse, ClientRegionResponse,
+    LocalEntitlementsTokenResponse, PresencesResponse, RsoUserInfoResponse, SendChatBody,
+    SessionsResponse,
 };
 use base64::Engine;
 use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION};
@@ -236,5 +238,52 @@ impl LocalRiotClientApi {
         self.send(reqwest::Method::POST, "/help", None::<&()>)
             .await?
             .json("local.getHelp")
+    }
+
+    /// Running product sessions, keyed by session ID. Shard/region/PUUID can be parsed from
+    /// `launch_configuration.arguments`.
+    pub async fn get_sessions(&self) -> Result<SessionsResponse, ValError> {
+        self.get("/product-session/v1/external-sessions")
+            .await?
+            .json("local.getSessions")
+    }
+
+    /// `user_info` is a JSON-encoded string.
+    pub async fn get_rso_user_info(&self) -> Result<RsoUserInfoResponse, ValError> {
+        self.get("/rso-auth/v1/authorization/userinfo")
+            .await?
+            .json("local.getRSOUserInfo")
+    }
+
+    pub async fn get_client_region(&self) -> Result<ClientRegionResponse, ValError> {
+        self.get("/riotclient/region-locale")
+            .await?
+            .json("local.getClientRegion")
+    }
+
+    pub async fn get_account_alias(&self) -> Result<AccountAliasResponse, ValError> {
+        self.get("/player-account/aliases/v1/active")
+            .await?
+            .json("local.getAccountAlias")
+    }
+
+    pub async fn get_chat_session(&self) -> Result<ChatSessionResponse, ValError> {
+        self.get("/chat/v1/session")
+            .await?
+            .json("local.getChatSession")
+    }
+
+    /// Friend presences. For VALORANT, `private` is base64-encoded JSON.
+    pub async fn get_presences(&self) -> Result<PresencesResponse, ValError> {
+        self.get("/chat/v4/presences")
+            .await?
+            .json("local.getPresences")
+    }
+
+    /// OpenAPI document describing every local endpoint.
+    pub async fn get_swagger_docs(&self) -> Result<Value, ValError> {
+        self.get("/swagger/v3/openapi.json")
+            .await?
+            .json("local.getSwaggerDocs")
     }
 }

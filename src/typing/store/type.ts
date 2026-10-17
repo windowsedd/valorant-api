@@ -133,3 +133,62 @@ export type getPurchaseHistoryResponse = {
 		};
 	};
 };
+
+// ─── Orders ───────────────────────────────────────────────────────────────────
+
+export type OrderStatus = "ACCEPTED" | "COMPLETE" | "FAILED";
+
+export type CreateOrderBody = {
+	/** 36-char idempotency ID (UUID format) */
+	XID: string;
+	/** Offer UUID from the storefront */
+	OfferID: string;
+};
+
+export type CreateOrderResponse = {
+	/** Poll with `api.store.getOrder(OrderID)` */
+	OrderID: string;
+	Status: OrderStatus;
+};
+
+export type GetOrderResponse = {
+	OrderID: string;
+	Status: OrderStatus;
+	/** Reward category (e.g. `Skins`, `Cards`, `Buddies`, `Bundles`) → reward items */
+	OrderRewards: Record<string, { RewardID: string; Amount: number }[]>;
+};
+
+// ─── Gifting ──────────────────────────────────────────────────────────────────
+
+export type GiftPurchaserEligibilityResponse = {
+	FailureReasons: string[];
+	/** 0 = not eligible, 2 = eligible */
+	GiftingEligibleStatus: number;
+};
+
+export type GiftRecipientEligibilityResponse = {
+	PurchaserFailureReasons: string[];
+	RecipientFailureReasons: string[];
+	RecipientOffers: unknown[];
+};
+
+// ─── Agent Storefront ─────────────────────────────────────────────────────────
+
+export type AgentStorefrontResponse = {
+	AgentStore: {
+		AgentStoreOffers: {
+			AgentID: string;
+			StoreOffers: {
+				OfferID: string;
+				IsDirectPurchase: boolean;
+				/** ISO 8601 */
+				StartDate: string;
+				/** Currency ID → price */
+				Cost: Record<string, number>;
+				Rewards: { ItemTypeID: string; ItemID: string; Quantity: number }[];
+			}[];
+		}[];
+		CurrentFeaturedAgent: string;
+		NextFeaturedAgent: string;
+	};
+};

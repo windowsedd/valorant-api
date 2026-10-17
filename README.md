@@ -31,6 +31,7 @@
   - [api.goldstars](#apigoldstars)
   - [api.activities](#apiactivities)
   - [api.mailbox](#apimailbox)
+  - [api.bloomline](#apibloomline)
   - [api.qrcode](#apiqrcode)
   - [Misc methods](#misc-methods)
 - [LocalRiotClientAPI](#localriotclientapi)
@@ -232,6 +233,9 @@ const entitlements   = await api.auth.getEntitlementToken(access_token);
 | `getNames(puuids)` | Bulk name lookup by PUUID array |
 | `findAlias(gameName, tagLine?)` | Search players by Riot ID |
 | `getContract(puuid)` | Active battle pass / contract progress |
+| `activateContract(puuid, contractId)` | Activate a special (agent/event) contract |
+| `getContractMatch(puuid, matchId)` | XP, mission, contract and Kingdom Credit progress earned in one match |
+| `getRegionIndex(puuid, seasonId)` | Per-map ratings for an act (`regionData` keyed by map UUID) |
 
 ```typescript
 const mmr   = await api.player.getMMR(puuid);
@@ -270,11 +274,18 @@ const match   = await api.matches.getDetails("matchUUID");
 | `getBattlepassPurchase(puuid)` | Owned battle pass tier upgrades |
 | `getFavorites(puuid)` | Favorited items |
 | `getPurchaseHistory(cookies)` | Full purchase history (requires raw cookies) |
+| `getOwnedItems(puuid, itemTypeId)` | Owned items of one type (`ItemType.Skins`, `ItemType.Agents`, …) |
+| `getAgentStorefront()` | Agent recruitment store and featured agent |
+| `createOrder(offerId, xid?)` | Buy an offer — **spends real currency**; `xid` defaults to a random UUID |
+| `getOrder(orderId)` | Order status and rewards |
+| `getGiftPurchaserEligibility(puuid)` | Whether you can send gifts |
+| `checkGiftRecipientEligibility(puuid, recipientPuuid)` | Whether a player can receive gifts from you |
+| `getItemUpgrades()` | Skin level/chroma upgrade definitions (Radianite costs) |
 
 ```typescript
 const shop    = await api.store.getStorefront(puuid);
 const wallet  = await api.store.getWallet(puuid);
-const skins   = await api.store.getEntitlements(puuid);
+const skins   = await api.store.getOwnedItems(puuid, ItemType.Skins);
 ```
 
 ---
@@ -286,6 +297,7 @@ const skins   = await api.store.getEntitlements(puuid);
 | `get(partyId)` | Full party info |
 | `getByPlayer(puuid)` | Party the player is currently in |
 | `removePlayer(puuid)` | Remove a player from the current party |
+| `startSoloExperience(puuid, gameType, module?)` | Start the range, bot training, tutorial, or a replay |
 | `setMemberReady(partyId, puuid, ready)` | Set a member's ready state |
 | `refreshCompetitiveTier(partyId, puuid)` | Refresh a member's displayed rank |
 | `refreshPlayerIdentity(partyId, puuid)` | Refresh a member's card/title/level |
@@ -358,6 +370,9 @@ Methods available during a live match.
 | `getConfigs()` | Available custom game settings |
 | `start(partyId)` | Start a custom game |
 | `setSettings(partyId, settings)` | Change custom game configuration |
+| `setTeam(partyId, team, puuid)` | Move a player to `TeamOne` / `TeamTwo` / `TeamSpectate` / `TeamOneCoaches` / `TeamTwoCoaches` |
+| `setModerator(partyId, puuid, isModerator)` | Grant or revoke lobby moderator |
+| `setBroadcastHUD(partyId, puuid, enabled)` | Toggle the broadcast HUD for a player |
 
 ---
 
@@ -463,6 +478,26 @@ await api.mailbox.delete(puuid, mails[0].mailId);
 
 ---
 
+### `api.bloomline`
+
+Bloomline is per-agent progression. Each `Bonsais[]` entry is one agent; `BonsaiID` is the agent UUID.
+
+| Method | Description |
+| --- | --- |
+| `getPlayer(puuid)` | Bloomline progress for every agent |
+| `getBonsai(puuid, agentId)` | One agent, including `NumberModules` (agent stats) |
+| `updateBonsai(puuid, agentId, body)` | Set an agent's hype/background/clip/border and stat modules (UUIDs are converted to Riot's dash-less uppercase form) |
+| `getValidQueues()` | Queues that progress Bloomline / track a performance score |
+
+```typescript
+const { Bonsais } = await api.bloomline.getPlayer(puuid);
+for (const b of Bonsais) console.log(b.BonsaiID, b.Flourish.LongLevel ?? 0, b.Flourish.Points ?? 0);
+const jett = await api.bloomline.getBonsai(puuid, "add6443a-41bd-e414-f6ad-e58d267f4e95");
+console.log(jett.Bonsais[0].NumberModules);
+```
+
+---
+
 ### `api.qrcode`
 
 | Method | Description |
@@ -528,6 +563,13 @@ const local = new LocalRiotClientAPI("127.0.0.1", "port", "riot", "password");
 | `getChatParticipants(cid?)` | Participants for all conversations, or a specific one by `cid` |
 | `sendChat(cid, message, type?)` | Send a message to a conversation (`type`: `"groupchat"` / `"chat"` / `"system"`, default `"groupchat"`) |
 | `getChatHistory(cid?)` | Message history for all conversations, or a specific one by `cid` |
+| `getChatSession()` | Your chat identity (`puuid`, `game_name`, `game_tag`, `region`) |
+| `getPresences()` | Friend presences (`private` is base64 JSON for VALORANT) |
+| `getSessions()` | Running product sessions — parse `launchConfiguration.arguments` for shard/region |
+| `getRSOUserInfo()` | RSO user info (`userInfo` is a JSON string) |
+| `getClientRegion()` | Client `region` / `locale` |
+| `getAccountAlias()` | Active Riot ID |
+| `getSwaggerDocs()` | OpenAPI document for all local endpoints |
 
 ```typescript
 const local = LocalRiotClientAPI.initFromLockFile();

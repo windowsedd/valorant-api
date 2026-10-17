@@ -19,3 +19,4 @@ export * from "./xmpp/type";
 export * from "./goldstars/type";
 export * from "./activities/type";
 export * from "./mailbox/type";
+export * from "./bloomline/type";

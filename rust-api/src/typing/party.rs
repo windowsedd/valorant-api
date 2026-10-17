@@ -150,3 +150,37 @@ pub struct PartyTokenResponse {
     pub Token: String,
     pub Room: String,
 }
+
+/// `gameType` for `party().start_solo_experience`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SoloExperienceGameType {
+    BotTrainingMatch,
+    ShootingRange,
+    NewPlayerExperience,
+    WatchReplay,
+    ReplayNewPlayerExperience,
+}
+
+/// Team slot for `customgame().set_team`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CustomGameTeam {
+    /// Attackers.
+    TeamOne,
+    /// Defenders.
+    TeamTwo,
+    TeamSpectate,
+    TeamOneCoaches,
+    TeamTwoCoaches,
+}
+
+impl CustomGameTeam {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::TeamOne => "TeamOne",
+            Self::TeamTwo => "TeamTwo",
+            Self::TeamSpectate => "TeamSpectate",
+            Self::TeamOneCoaches => "TeamOneCoaches",
+            Self::TeamTwoCoaches => "TeamTwoCoaches",
+        }
+    }
+}

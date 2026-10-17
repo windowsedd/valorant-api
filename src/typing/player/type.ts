@@ -199,3 +199,52 @@ export type CompetitiveUpdatesResponse = {
 		AFKPenalty: number;
 	}[];
 };
+
+// ─── Region Index (map ratings) ───────────────────────────────────────────────
+
+export type RegionIndexValues = {
+	/** Weighted, 0–1 */
+	winRate: number;
+	/** Weighted, 0–1 */
+	attackWinRate: number;
+	/** Weighted, 0–1 */
+	defenseWinRate: number;
+	/** Weighted performance score */
+	tempValueF: number;
+	/** Map rating, observed range 0–500 */
+	regionIndex: number;
+	totalGames: number;
+	computedFromValidSeasons: boolean;
+};
+
+export type RegionIndexMatch = {
+	matchId: string;
+	agentId: string;
+	/** 0 on the first match of the act */
+	actIndexBefore: number;
+	actIndexAfter: number;
+	tempValueF: number;
+	attackWinRate: number;
+	defenseWinRate: number;
+	outcome: "Win" | "Lose" | "Draw";
+};
+
+export type PlayerRegionIndexResponse = {
+	subject: string;
+	/** `"pc"` on PC */
+	platformGroup: string;
+	seasonId: string;
+	/** Keyed by map UUID (valorant-api.com `uuid`); only maps played this season */
+	regionData: Record<string, {
+		regionId: string;
+		values: RegionIndexValues;
+		/** Observed as all zeros */
+		deltaValues: RegionIndexValues;
+		/** `matchHistory` entry with the highest `tempValueF` */
+		bestMatch: RegionIndexMatch;
+		/** Newest first */
+		matchHistory: RegionIndexMatch[];
+		topAgents: { agentId: string }[];
+		version: number;
+	}>;
+};

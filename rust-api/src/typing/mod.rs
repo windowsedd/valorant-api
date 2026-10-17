@@ -3,6 +3,7 @@
 
 pub mod activities;
 pub mod auth;
+pub mod bloomline;
 pub mod config;
 pub mod coregame;
 pub mod customgame;

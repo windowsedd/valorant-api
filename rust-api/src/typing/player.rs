@@ -278,3 +278,161 @@ pub struct MissionMetadata {
     pub WeeklyCheckpoint: String,
     pub WeeklyRefillTime: String,
 }
+
+/// `GET /contracts/v1/players/{puuid}/matches/{matchId}` — progress earned in one match.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContractMatchResponse {
+    /// Match UUID.
+    pub ID: String,
+    /// When the contracts service processed the match.
+    pub CreatedAt: String,
+    /// Epoch milliseconds.
+    pub StartTime: i64,
+    #[serde(default)]
+    pub XPGrants: Option<ContractXpGrants>,
+    /// Kingdom Credits.
+    #[serde(default)]
+    pub DoughGrants: Option<ContractDoughGrants>,
+    /// Keyed by contract ID; reward item shapes are loosely documented, so kept as raw JSON.
+    #[serde(default)]
+    pub RewardGrants: Option<HashMap<String, serde_json::Value>>,
+    #[serde(default)]
+    pub MissionDeltas: Option<HashMap<String, MissionDelta>>,
+    #[serde(default)]
+    pub ContractDeltas: Option<HashMap<String, ContractDelta>>,
+    pub CouldProgressMissions: bool,
+    pub MatchSummary: ContractMatchSummary,
+    /// Deterministic UUIDv5, purpose unknown.
+    pub XID: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContractXpGrants {
+    pub GamePlayed: i64,
+    pub GameWon: i64,
+    pub RoundPlayed: i64,
+    pub RoundWon: i64,
+    #[serde(default)]
+    pub Missions: Option<HashMap<String, i64>>,
+    pub Modifier: XpModifier,
+    pub NumAFKRounds: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct XpModifier {
+    pub Value: f64,
+    pub BaseMultiplierValue: f64,
+    #[serde(default)]
+    pub Modifiers: Vec<XpModifierEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct XpModifierEntry {
+    pub Value: f64,
+    /// e.g. `RESTRICTIONS_XP`, `PREMIUM_CONTRACT_XP`, `SOCIAL_XP`.
+    pub Name: String,
+    pub BaseOnly: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContractDoughGrants {
+    pub GamePlayed: i64,
+    pub RoundPlayed: i64,
+    pub RoundWon: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MissionDelta {
+    pub ID: String,
+    #[serde(default)]
+    pub Objectives: HashMap<String, i64>,
+    #[serde(default)]
+    pub ObjectiveDeltas: HashMap<String, ObjectiveDelta>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ObjectiveDelta {
+    pub ID: String,
+    pub ProgressBefore: i64,
+    pub ProgressAfter: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContractDelta {
+    pub ID: String,
+    pub TotalXPBefore: i64,
+    pub TotalXPAfter: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContractMatchSummary {
+    pub RoundsTotal: i64,
+    pub RoundsWon: i64,
+}
+
+/// `GET /region-index/v1/players/{puuid}?seasonID=` — per-map ratings for an act (camelCase).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerRegionIndexResponse {
+    pub subject: String,
+    /// `"pc"` on PC.
+    pub platform_group: String,
+    pub season_id: String,
+    /// Keyed by map UUID (valorant-api.com `uuid`); only maps played this season.
+    #[serde(default)]
+    pub region_data: HashMap<String, RegionIndexMap>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegionIndexMap {
+    pub region_id: String,
+    pub values: RegionIndexValues,
+    /// Observed as all zeros.
+    pub delta_values: RegionIndexValues,
+    /// `match_history` entry with the highest `temp_value_f`.
+    pub best_match: RegionIndexMatch,
+    /// Newest first.
+    #[serde(default)]
+    pub match_history: Vec<RegionIndexMatch>,
+    #[serde(default)]
+    pub top_agents: Vec<RegionIndexAgent>,
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegionIndexValues {
+    pub win_rate: f64,
+    pub attack_win_rate: f64,
+    pub defense_win_rate: f64,
+    /// Weighted performance score.
+    #[serde(rename = "tempValueF")]
+    pub temp_value_f: f64,
+    /// Map rating, observed range 0–500.
+    pub region_index: f64,
+    pub total_games: i64,
+    pub computed_from_valid_seasons: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegionIndexMatch {
+    pub match_id: String,
+    pub agent_id: String,
+    /// 0 on the first match of the act.
+    pub act_index_before: f64,
+    pub act_index_after: f64,
+    #[serde(rename = "tempValueF")]
+    pub temp_value_f: f64,
+    pub attack_win_rate: f64,
+    pub defense_win_rate: f64,
+    /// `Win`, `Lose`, or `Draw`.
+    pub outcome: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegionIndexAgent {
+    pub agent_id: String,
+}

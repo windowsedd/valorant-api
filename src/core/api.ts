@@ -54,7 +54,13 @@ import type {
 } from "../types/riot";
 import type { ValorantApiVersion } from "../types/valorant-api";
 import type { MatchDetailsResponse } from "../typing/match/type";
-import type { PartyTokenResponse } from "../typing/party/type";
+import type { CustomGameTeam, PartyTokenResponse, SoloExperienceGameType, StartSoloExperienceBody } from "../typing/party/type";
+import type { ContractMatchResponse, ItemUpgradesResponse } from "../typing/contracts/type";
+import type { PlayerRegionIndexResponse } from "../typing/player/type";
+import type { AgentStorefrontResponse, CreateOrderBody, CreateOrderResponse, GetOrderResponse, GiftPurchaserEligibilityResponse, GiftRecipientEligibilityResponse } from "../typing/store/type";
+import type { BloomlinePlayerResponse, BloomlineValidQueuesResponse, UpdateBloomlineBonsaiBody } from "../typing/bloomline/type";
+import type { ItemType } from "../types/ItemType";
+import { randomUUID } from "crypto";
 import type { PenaltiesResponse, PlayerAvoidListResponse, PlayerInterventionsResponse, PlayerReportTokenResponse } from "../typing/restrictions/type";
 import type { GoldstarsResponse, PlayerGoldstarsResponse } from "../typing/goldstars/type";
 import type { ActivityLookupBody, ActivityLookupResponse, SharedJoinLinkResponse } from "../typing/activities/type";
@@ -376,6 +382,37 @@ class CustomGameNamespace extends Namespace {
 		assertOk(req, "customgame.setSettings");
 		return JSON.parse(req.body) as PartyResponse;
 	}
+
+	/** Move a player to a team (or spectators/coaches) in a custom game lobby. */
+	async setTeam(partyId: string, team: CustomGameTeam, puuid: string): Promise<PartyResponse> {
+		const req = await fetch(this.glz + `/parties/v1/parties/${partyId}/customgamemembership/${team}`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify({ playerToPutOnTeam: puuid }),
+		});
+		assertOk(req, "customgame.setTeam");
+		return JSON.parse(req.body) as PartyResponse;
+	}
+
+	async setModerator(partyId: string, puuid: string, isModerator: boolean): Promise<PartyResponse> {
+		const req = await fetch(this.glz + `/parties/v1/parties/${partyId}/setplayermoderatorstatus`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify({ playerToSetModeratorStatus: puuid, moderatorStatus: isModerator }),
+		});
+		assertOk(req, "customgame.setModerator");
+		return JSON.parse(req.body) as PartyResponse;
+	}
+
+	async setBroadcastHUD(partyId: string, puuid: string, enabled: boolean): Promise<PartyResponse> {
+		const req = await fetch(this.glz + `/parties/v1/parties/${partyId}/setplayerbroadcasthudstatus`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify({ playerToSetBroadcastHUDStatus: puuid, broadcastHUDStatus: enabled }),
+		});
+		assertOk(req, "customgame.setBroadcastHUD");
+		return JSON.parse(req.body) as PartyResponse;
+	}
 }
 
 class StoreNamespace extends Namespace {
@@ -405,6 +442,60 @@ class StoreNamespace extends Namespace {
 		const req = await fetch(this.pd + `/store/v1/entitlements/${playerId}/f85cb6f7-33e5-4dc8-b609-ec7212301948`, { headers: this.h });
 		assertOk(req, "store.getBattlepassPurchase");
 		return JSON.parse(req.body) as OwnedItemsResponse;
+	}
+
+	/** Owned items of one type, e.g. `api.store.getOwnedItems(puuid, ItemType.Skins)`. */
+	async getOwnedItems(playerId: string, itemTypeId: ItemType | string): Promise<OwnedItemsResponse> {
+		const req = await fetch(this.pd + `/store/v1/entitlements/${playerId}/${itemTypeId}`, { headers: this.h });
+		assertOk(req, "store.getOwnedItems");
+		return JSON.parse(req.body) as OwnedItemsResponse;
+	}
+
+	/** Agent recruitment storefront (featured agent and agent offers). */
+	async getAgentStorefront(): Promise<AgentStorefrontResponse> {
+		const req = await fetch(this.pd + `/store/v1/storefronts/agent`, { headers: this.h });
+		assertOk(req, "store.getAgentStorefront");
+		return JSON.parse(req.body) as AgentStorefrontResponse;
+	}
+
+	/**
+	 * Buy a storefront offer — **this spends real in-game currency**.
+	 * Poll the result with `getOrder(OrderID)` until `Status` is `COMPLETE` or `FAILED`.
+	 */
+	async createOrder(offerId: string, xid: string = randomUUID()): Promise<CreateOrderResponse> {
+		const body: CreateOrderBody = { XID: xid, OfferID: offerId };
+		const req = await fetch(this.pd + `/store/v1/order/`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify(body),
+		});
+		assertOk(req, "store.createOrder");
+		return JSON.parse(req.body) as CreateOrderResponse;
+	}
+
+	async getOrder(orderId: string): Promise<GetOrderResponse> {
+		const req = await fetch(this.pd + `/store/v1/order/${orderId}`, { headers: this.h });
+		assertOk(req, "store.getOrder");
+		return JSON.parse(req.body) as GetOrderResponse;
+	}
+
+	async getGiftPurchaserEligibility(playerId: string): Promise<GiftPurchaserEligibilityResponse> {
+		const req = await fetch(this.pd + `/store/v1/gifts/${playerId}/purchasereligibility`, { headers: this.h });
+		assertOk(req, "store.getGiftPurchaserEligibility");
+		return JSON.parse(req.body) as GiftPurchaserEligibilityResponse;
+	}
+
+	async checkGiftRecipientEligibility(playerId: string, recipientPuuid: string): Promise<GiftRecipientEligibilityResponse> {
+		const req = await fetch(this.pd + `/store/v1/gifts/${playerId}/eligibility/${recipientPuuid}`, { method: "POST", headers: this.h });
+		assertOk(req, "store.checkGiftRecipientEligibility");
+		return JSON.parse(req.body) as GiftRecipientEligibilityResponse;
+	}
+
+	/** Skin level/chroma upgrade definitions (Radianite costs and rewards). Same for all players. */
+	async getItemUpgrades(): Promise<ItemUpgradesResponse> {
+		const req = await fetch(this.pd + `/contract-definitions/v3/item-upgrades`, { headers: this.h });
+		assertOk(req, "store.getItemUpgrades");
+		return JSON.parse(req.body) as ItemUpgradesResponse;
 	}
 
 	async getFavorites(playerId: string): Promise<getFavoritesResponse> {
@@ -559,6 +650,27 @@ class PlayerNamespace extends Namespace {
 		assertOk(req, "player.getContract");
 		return JSON.parse(req.body) as ContractsResponse;
 	}
+
+	/** Activate a special (agent/event) contract. */
+	async activateContract(playerId: string, contractId: string): Promise<ContractsResponse> {
+		const req = await fetch(this.pd + `/contracts/v1/contracts/${playerId}/special/${contractId}`, { method: "POST", headers: this.h });
+		assertOk(req, "player.activateContract");
+		return JSON.parse(req.body) as ContractsResponse;
+	}
+
+	/** Contract, mission, XP and Kingdom Credit progress earned in one match. */
+	async getContractMatch(playerId: string, matchId: string): Promise<ContractMatchResponse> {
+		const req = await fetch(this.pd + `/contracts/v1/players/${playerId}/matches/${matchId}`, { headers: this.h });
+		assertOk(req, "player.getContractMatch");
+		return JSON.parse(req.body) as ContractMatchResponse;
+	}
+
+	/** Per-map ratings (region index) for an act. */
+	async getRegionIndex(playerId: string, seasonId: string): Promise<PlayerRegionIndexResponse> {
+		const req = await fetch(this.pd + `/region-index/v1/players/${playerId}?seasonID=${encodeURIComponent(seasonId)}`, { headers: this.h });
+		assertOk(req, "player.getRegionIndex");
+		return JSON.parse(req.body) as PlayerRegionIndexResponse;
+	}
 }
 
 class PartyNamespace extends Namespace {
@@ -577,6 +689,16 @@ class PartyNamespace extends Namespace {
 	async removePlayer(puuid: string): Promise<void> {
 		const req = await fetch(this.glz + `/parties/v1/players/${puuid}`, { method: "DELETE", headers: this.h });
 		assertOk(req, "party.removePlayer");
+	}
+
+	/** Start the range, bot training, tutorial, or a replay. `module` is empty for most game types. */
+	async startSoloExperience(puuid: string, gameType: SoloExperienceGameType, module = ""): Promise<PartyPlayerResponse> {
+		const body: StartSoloExperienceBody = { gameType, module };
+		const req = await fetch(this.glz + `/parties/v1/players/${puuid}/startsoloexperience`, {
+			method: "POST", headers: this.h, body: JSON.stringify(body),
+		});
+		assertOk(req, "party.startSoloExperience");
+		return JSON.parse(req.body) as PartyPlayerResponse;
 	}
 
 	async setMemberReady(partyId: string, puuid: string, ready: boolean): Promise<PartyResponse> {
@@ -902,6 +1024,51 @@ class MailboxNamespace extends Namespace {
 	}
 }
 
+/** Bloomline expects IDs as uppercase hex with no dashes. */
+const toBloomlineId = (id: string) => id.replace(/-/g, "").toUpperCase();
+
+class BloomlineNamespace extends Namespace {
+	/** Bloomline (agent progression) for every agent. `BonsaiID` is the agent UUID. */
+	async getPlayer(puuid: string): Promise<BloomlinePlayerResponse> {
+		const req = await fetch(this.pd + `/bloomline/v0/players/${puuid}`, { headers: this.h });
+		assertOk(req, "bloomline.getPlayer");
+		return JSON.parse(req.body) as BloomlinePlayerResponse;
+	}
+
+	/** Bloomline for one agent, including `NumberModules` (agent stats). */
+	async getBonsai(puuid: string, agentId: string): Promise<BloomlinePlayerResponse> {
+		const req = await fetch(this.pd + `/bloomline/v0/players/${puuid}/bonsai/${agentId}`, { headers: this.h });
+		assertOk(req, "bloomline.getBonsai");
+		return JSON.parse(req.body) as BloomlinePlayerResponse;
+	}
+
+	/** Update an agent's Bloomline cosmetics and stat modules. UUIDs may be passed in either format. */
+	async updateBonsai(puuid: string, agentId: string, body: UpdateBloomlineBonsaiBody): Promise<BloomlinePlayerResponse> {
+		const normalized: UpdateBloomlineBonsaiBody = {
+			bonsaiId: toBloomlineId(body.bonsaiId),
+			hypeId: toBloomlineId(body.hypeId),
+			backgroundId: toBloomlineId(body.backgroundId),
+			clipId: toBloomlineId(body.clipId),
+			borderId: toBloomlineId(body.borderId),
+			moduleUpdates: body.moduleUpdates.map((m) => ({ iD: toBloomlineId(m.iD), type: toBloomlineId(m.type), item: toBloomlineId(m.item) })),
+		};
+		const req = await fetch(this.pd + `/bloomline/v0/players/${puuid}/bonsai/${agentId}`, {
+			method: "POST",
+			headers: this.h,
+			body: JSON.stringify(normalized),
+		});
+		assertOk(req, "bloomline.updateBonsai");
+		return JSON.parse(req.body) as BloomlinePlayerResponse;
+	}
+
+	/** Queues that progress Bloomline / track a performance score. */
+	async getValidQueues(): Promise<BloomlineValidQueuesResponse> {
+		const req = await fetch(this.pd + `/bloomline/v0/config/valid-queues`, { headers: this.h });
+		assertOk(req, "bloomline.getValidQueues");
+		return JSON.parse(req.body) as BloomlineValidQueuesResponse;
+	}
+}
+
 class QRCodeNamespace {
 	private qr: QRAuth;
 	constructor(private api: API) {
@@ -965,6 +1132,7 @@ export class API {
 	public goldstars: GoldstarsNamespace;
 	public activities: ActivitiesNamespace;
 	public mailbox: MailboxNamespace;
+	public bloomline: BloomlineNamespace;
 	public qrcode: QRCodeNamespace;
 
 	constructor() {
@@ -1000,6 +1168,7 @@ export class API {
 		this.goldstars = new GoldstarsNamespace(this);
 		this.activities = new ActivitiesNamespace(this);
 		this.mailbox = new MailboxNamespace(this);
+		this.bloomline = new BloomlineNamespace(this);
 		this.qrcode = new QRCodeNamespace(this);
 	}
 

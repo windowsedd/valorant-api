@@ -15,9 +15,10 @@ use crate::region::Region;
 use crate::typing::config::{ConfigResponse, FetchContentResponse};
 use crate::typing::version::{ValorantApiVersion, ValorantApiVersionData};
 use namespaces::{
-    ActivitiesNamespace, AuthNamespace, CoreGameNamespace, CustomGameNamespace, EsportsNamespace,
-    GoldstarsNamespace, MailboxNamespace, MatchesNamespace, PartyNamespace, PlayerNamespace,
-    PregameNamespace, PremierNamespace, QrCodeNamespace, RestrictionsNamespace, StoreNamespace,
+    ActivitiesNamespace, AuthNamespace, BloomlineNamespace, CoreGameNamespace, CustomGameNamespace,
+    EsportsNamespace, GoldstarsNamespace, MailboxNamespace, MatchesNamespace, PartyNamespace,
+    PlayerNamespace, PregameNamespace, PremierNamespace, QrCodeNamespace, RestrictionsNamespace,
+    StoreNamespace,
 };
 use reqwest::header::{HeaderMap, HeaderValue};
 use session::DEFAULT_USER_AGENT;
@@ -86,6 +87,9 @@ impl Api {
     }
     pub fn mailbox(&self) -> MailboxNamespace<'_> {
         MailboxNamespace { api: self }
+    }
+    pub fn bloomline(&self) -> BloomlineNamespace<'_> {
+        BloomlineNamespace { api: self }
     }
     pub fn qrcode(&self) -> QrCodeNamespace<'_> {
         QrCodeNamespace { api: self }

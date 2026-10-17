@@ -180,3 +180,173 @@ pub struct WalletDelta {
     #[serde(rename = "type")]
     pub kind: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateOrderBody {
+    /// 36-char idempotency ID (UUID format).
+    pub XID: String,
+    /// Offer UUID from the storefront.
+    pub OfferID: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateOrderResponse {
+    /// Poll with `store().get_order`.
+    pub OrderID: String,
+    /// `ACCEPTED`, `COMPLETE`, or `FAILED`.
+    pub Status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetOrderResponse {
+    pub OrderID: String,
+    /// `ACCEPTED`, `COMPLETE`, or `FAILED`.
+    pub Status: String,
+    /// Reward category (e.g. `Skins`, `Cards`, `Buddies`, `Bundles`) → reward items.
+    #[serde(default)]
+    pub OrderRewards: HashMap<String, Vec<OrderReward>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OrderReward {
+    pub RewardID: String,
+    pub Amount: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GiftPurchaserEligibilityResponse {
+    #[serde(default)]
+    pub FailureReasons: Vec<String>,
+    /// 0 = not eligible, 2 = eligible.
+    pub GiftingEligibleStatus: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GiftRecipientEligibilityResponse {
+    #[serde(default)]
+    pub PurchaserFailureReasons: Vec<String>,
+    #[serde(default)]
+    pub RecipientFailureReasons: Vec<String>,
+    #[serde(default)]
+    pub RecipientOffers: Vec<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentStorefrontResponse {
+    pub AgentStore: AgentStore,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentStore {
+    #[serde(default)]
+    pub AgentStoreOffers: Vec<AgentStoreOffer>,
+    pub CurrentFeaturedAgent: String,
+    pub NextFeaturedAgent: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentStoreOffer {
+    pub AgentID: String,
+    #[serde(default)]
+    pub StoreOffers: Vec<AgentOffer>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentOffer {
+    pub OfferID: String,
+    pub IsDirectPurchase: bool,
+    /// ISO 8601.
+    pub StartDate: String,
+    /// Currency ID → price.
+    #[serde(default)]
+    pub Cost: HashMap<String, i64>,
+    #[serde(default)]
+    pub Rewards: Vec<OfferReward>,
+}
+
+/// `GET /contract-definitions/v3/item-upgrades` — skin level/chroma upgrade definitions.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ItemUpgradesResponse {
+    #[serde(default)]
+    pub Definitions: Vec<ItemUpgradeDefinition>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ItemRef {
+    pub ItemTypeID: String,
+    pub ItemID: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ItemUpgradeReward {
+    pub Amount: i64,
+    pub ItemTypeID: String,
+    pub ItemID: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ItemUpgradeDefinition {
+    pub ID: String,
+    pub Item: ItemRef,
+    pub RequiredEntitlement: ItemRef,
+    pub ProgressionSchedule: ProgressionSchedule,
+    pub RewardSchedule: RewardSchedule,
+    #[serde(default)]
+    pub Sidegrades: Option<Vec<Sidegrade>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProgressionSchedule {
+    pub Name: String,
+    pub ProgressionCurrencyID: String,
+    #[serde(default)]
+    pub ProgressionDeltaPerLevel: Option<Vec<i64>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RewardSchedule {
+    pub ID: String,
+    pub Name: String,
+    #[serde(default)]
+    pub RewardsPerLevel: Option<Vec<LevelRewards>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LevelRewards {
+    #[serde(default)]
+    pub EntitlementRewards: Vec<ItemUpgradeReward>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Sidegrade {
+    pub SidegradeID: String,
+    #[serde(default)]
+    pub Options: Vec<SidegradeOption>,
+    pub Prerequisites: SidegradePrerequisites,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SidegradeOption {
+    pub OptionID: String,
+    pub Cost: SidegradeCost,
+    #[serde(default)]
+    pub Rewards: Vec<ItemUpgradeReward>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SidegradeCost {
+    #[serde(default)]
+    pub WalletCosts: Vec<WalletCost>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WalletCost {
+    pub CurrencyID: String,
+    pub AmountToDeduct: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SidegradePrerequisites {
+    #[serde(default)]
+    pub RequiredEntitlements: Vec<ItemRef>,
+}

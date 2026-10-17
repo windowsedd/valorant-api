@@ -4,9 +4,9 @@ use crate::error::ValError;
 use crate::http::RequestSpec;
 use crate::rest::Api;
 use crate::typing::player::{
-    AccountXpResponse, ContractsResponse, GetAliasResponse, GetPlayerSettings,
-    GetPlayersNameResponse, GetSessionResponse, PlayerLoadoutResponse, PlayerMmrResponse,
-    SetPlayerLoadoutBody, SetPlayerLoadoutResponse,
+    AccountXpResponse, ContractMatchResponse, ContractsResponse, GetAliasResponse,
+    GetPlayerSettings, GetPlayersNameResponse, GetSessionResponse, PlayerLoadoutResponse,
+    PlayerMmrResponse, PlayerRegionIndexResponse, SetPlayerLoadoutBody, SetPlayerLoadoutResponse,
 };
 use crate::typing::restrictions::PenaltiesResponse;
 use serde::Serialize;
@@ -151,5 +151,54 @@ impl<'a> PlayerNamespace<'a> {
         let resp = self.api.http.send(req, false).await?;
         resp.assert_ok("player.getContract", 200)?;
         resp.json("player.getContract")
+    }
+
+    /// Activate a special (agent/event) contract.
+    pub async fn activate_contract(
+        &self,
+        player_id: &str,
+        contract_id: &str,
+    ) -> Result<ContractsResponse, ValError> {
+        let url = format!(
+            "{}/contracts/v1/contracts/{player_id}/special/{contract_id}",
+            self.api.pd_url().await?
+        );
+        let req = RequestSpec::post(url).header_map(self.api.auth_headers().await?);
+        let resp = self.api.http.send(req, false).await?;
+        resp.assert_ok("player.activateContract", 200)?;
+        resp.json("player.activateContract")
+    }
+
+    /// Contract, mission, XP and Kingdom Credit progress earned in one match.
+    pub async fn get_contract_match(
+        &self,
+        player_id: &str,
+        match_id: &str,
+    ) -> Result<ContractMatchResponse, ValError> {
+        let url = format!(
+            "{}/contracts/v1/players/{player_id}/matches/{match_id}",
+            self.api.pd_url().await?
+        );
+        let req = RequestSpec::get(url).header_map(self.api.auth_headers().await?);
+        let resp = self.api.http.send(req, false).await?;
+        resp.assert_ok("player.getContractMatch", 200)?;
+        resp.json("player.getContractMatch")
+    }
+
+    /// Per-map ratings (region index) for an act.
+    pub async fn get_region_index(
+        &self,
+        player_id: &str,
+        season_id: &str,
+    ) -> Result<PlayerRegionIndexResponse, ValError> {
+        let url = format!(
+            "{}/region-index/v1/players/{player_id}?seasonID={}",
+            self.api.pd_url().await?,
+            urlencoding::encode(season_id)
+        );
+        let req = RequestSpec::get(url).header_map(self.api.auth_headers().await?);
+        let resp = self.api.http.send(req, false).await?;
+        resp.assert_ok("player.getRegionIndex", 200)?;
+        resp.json("player.getRegionIndex")
     }
 }

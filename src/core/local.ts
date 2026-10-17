@@ -3,7 +3,19 @@ import type { AxiosInstance, AxiosResponse } from "axios";
 import fs from "fs";
 import https from "https";
 import { spawn } from "child_process";
-import type { ChatConversationsResponse, ChatHistoryResponse, ChatMessageType, ChatParticipantsResponse, SendChatBody } from "../typing/local/type";
+import type {
+	AccountAliasResponse,
+	ChatConversationsResponse,
+	ChatHistoryResponse,
+	ChatMessageType,
+	ChatParticipantsResponse,
+	ChatSessionResponse,
+	ClientRegionResponse,
+	PresencesResponse,
+	RSOUserInfoResponse,
+	SendChatBody,
+	SessionsResponse,
+} from "../typing/local/type";
 import type { ChildProcess } from "child_process";
 
 export interface LockFile {
@@ -169,5 +181,37 @@ export class LocalRiotClientAPI {
 
 	getHelp(): Promise<AxiosResponse> {
 		return this.client.post("/help");
+	}
+
+	/** Running product sessions, keyed by session ID. Shard/region/PUUID can be parsed from `launchConfiguration.arguments`. */
+	getSessions(): Promise<AxiosResponse<SessionsResponse>> {
+		return this.client.get("/product-session/v1/external-sessions");
+	}
+
+	/** `userInfo` is a JSON-encoded string. */
+	getRSOUserInfo(): Promise<AxiosResponse<RSOUserInfoResponse>> {
+		return this.client.get("/rso-auth/v1/authorization/userinfo");
+	}
+
+	getClientRegion(): Promise<AxiosResponse<ClientRegionResponse>> {
+		return this.client.get("/riotclient/region-locale");
+	}
+
+	getAccountAlias(): Promise<AxiosResponse<AccountAliasResponse>> {
+		return this.client.get("/player-account/aliases/v1/active");
+	}
+
+	getChatSession(): Promise<AxiosResponse<ChatSessionResponse>> {
+		return this.client.get("/chat/v1/session");
+	}
+
+	/** Friend presences. For VALORANT, `private` is base64-encoded JSON. */
+	getPresences(): Promise<AxiosResponse<PresencesResponse>> {
+		return this.client.get("/chat/v4/presences");
+	}
+
+	/** OpenAPI document describing every local endpoint. */
+	getSwaggerDocs(): Promise<AxiosResponse<unknown>> {
+		return this.client.get("/swagger/v3/openapi.json");
 	}
 }

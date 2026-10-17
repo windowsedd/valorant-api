@@ -5,6 +5,7 @@ use crate::http::RequestSpec;
 use crate::rest::Api;
 use crate::typing::party::{
     PartyPlayerResponse, PartyResponse, PartyTokenResponse, SetCustomGameSettingsBody,
+    SoloExperienceGameType,
 };
 use serde::Serialize;
 
@@ -40,6 +41,32 @@ impl<'a> PartyNamespace<'a> {
         let req = RequestSpec::delete(url).header_map(self.api.auth_headers().await?);
         let resp = self.api.http.send(req, false).await?;
         resp.assert_ok("party.removePlayer", 200)
+    }
+
+    /// Start the range, bot training, tutorial, or a replay. `module` is empty for most game types
+    /// (e.g. `Aimbots_spawn` for the range).
+    pub async fn start_solo_experience(
+        &self,
+        puuid: &str,
+        game_type: SoloExperienceGameType,
+        module: &str,
+    ) -> Result<PartyPlayerResponse, ValError> {
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Body<'b> {
+            game_type: SoloExperienceGameType,
+            module: &'b str,
+        }
+        let url = format!(
+            "{}/parties/v1/players/{puuid}/startsoloexperience",
+            self.api.glz_url().await?
+        );
+        let req = RequestSpec::post(url)
+            .header_map(self.api.auth_headers().await?)
+            .json_body(&Body { game_type, module })?;
+        let resp = self.api.http.send(req, false).await?;
+        resp.assert_ok("party.startSoloExperience", 200)?;
+        resp.json("party.startSoloExperience")
     }
 
     pub async fn set_member_ready(
