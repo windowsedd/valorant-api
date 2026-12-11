@@ -11,6 +11,7 @@
 
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [CLI](#cli)
 - [Authentication](#authentication)
   - [Cookie Re-auth](#cookie-re-auth)
   - [QR Code Auth](#qr-code-auth)
@@ -85,6 +86,55 @@ console.log("Region:", api.region);
 const mmr = await api.player.getMMR(api.data.puuid!);
 console.log("Rank tier:", mmr.LatestCompetitiveUpdate.TierAfterUpdate);
 ```
+
+---
+
+## CLI
+
+Log in with the Riot Mobile app and call any endpoint from the terminal. No code needed.
+
+```sh
+npx @windowsedd/valorant-api login        # prints a QR code, scan it with Riot Mobile
+npx @windowsedd/valorant-api login --cookie -   # or: cookie reauth, paste your ssid cookie on stdin
+npx @windowsedd/valorant-api whoami
+npx @windowsedd/valorant-api list         # every namespace/method and its parameters
+npx @windowsedd/valorant-api player getMMR me
+npx @windowsedd/valorant-api matches getHistory me 0 5 competitive
+npx @windowsedd/valorant-api player getNames '["<puuid>"]'
+npx @windowsedd/valorant-api getContent
+npx @windowsedd/valorant-api logout
+```
+
+- `<namespace> <method> [args...]` calls `api.<namespace>.<method>(...args)` and prints the result as JSON.
+- Arguments are parsed as JSON when possible (numbers, booleans, arrays, objects). Anything else is passed as a string. `me` becomes your PUUID.
+- Credentials (including the `ssid` cookie) are saved to `~/.valorant-api/credentials.json`. Set `$VALORANT_API_CREDENTIALS` to use a different path. Expired access tokens are refreshed from the `ssid` cookie automatically. Keep this file private.
+- `login` prints a QR code and the login link. Scan the QR, or open the link on the phone with Riot Mobile. `--no-qr` prints only the link. `--country <CC>` sets the country code sent to Riot (default `$COUNTRY_CODE` or `US`).
+- `login --cookie <value>` logs in with an existing Riot `ssid` cookie instead of a QR code. It accepts the bare value, `ssid=...`, or a full cookie header. `-` reads the cookie from stdin, which keeps it out of your shell history. `$VALORANT_COOKIE` works too.
+
+### Two-step login (agents, bots, scripts)
+
+`login` waits in the terminal. When something else has to show the link to you (a chat bot or an AI agent), split it into two steps:
+
+```sh
+npx @windowsedd/valorant-api login start --qr-png qr.png   # prints JSON { loginUrl, qrPng, expiresAt } and exits
+npx @windowsedd/valorant-api login wait --timeout 60       # exit 0 = logged in, exit 2 = not approved yet (run again)
+```
+
+### Using it from Muse (muse.ai) or another AI agent
+
+[`.agents/skills/valorant-cli/`](.agents/skills/valorant-cli/) is an agent skill (`SKILL.md` + Muse's `skill.yaml`). It teaches the agent to:
+- log you in by sending you the Riot Mobile link and QR image;
+- find endpoints with `list` and call them;
+- turn the IDs in responses into agent, map and skin names;
+- ask before anything that changes your account or spends money.
+
+**Muse:** send your Muse this message:
+
+> Run `npx -y @windowsedd/valorant-api skill install` to install the valorant-cli custom skill, then read its SKILL.md.
+
+Then ask something like "what's my VALORANT rank?". Muse sends you a login link the first time. Approve it in Riot Mobile. Muse asks you to allow network access to Riot's servers on the first calls.
+
+**Other agents** (Claude Code, Codex, Muse Code): run `npx @windowsedd/valorant-api skill install`. It installs to `~/workspace/custom-skills/valorant-cli` when `~/workspace` exists (Muse), otherwise to `~/.agents/skills/valorant-cli`. Use `--dir <path>` to choose another folder.
 
 ---
 

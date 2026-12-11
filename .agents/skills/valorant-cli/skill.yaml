@@ -1,0 +1,5 @@
+name: "valorant_cli"
+title: "VALORANT Account (valorant-api CLI)"
+description: "Check and manage the user's VALORANT account with the valorant-api CLI (npm @windowsedd/valorant-api): log in with a Riot Mobile QR link or an ssid cookie, then read rank/RR, match history and scoreboards, daily store and night market, wallet, loadout, party, agent select and live match, premier, and esports. Use when the user asks about their VALORANT stats, rank, matches, store, skins, party, or wants to log in to Riot."
+category: "Gaming"
+include_in_prompt: true

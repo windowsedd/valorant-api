@@ -1,7 +1,11 @@
 src
 test
 data
-.agents
+# ship only the CLI agent skill (installed by `valorant-api skill install`)
+.agents/*
+!.agents/skills
+.agents/skills/*
+!.agents/skills/valorant-cli
 .claude
 .github
 .bunup*

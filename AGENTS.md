@@ -10,7 +10,7 @@ Knowledge base for AI agents working in this repository.
 
 - Install: `bun install`
 - Type-check: `bun x tsc --noEmit`
-- Build: `bun run build` (`tsup src/index.ts --format esm --dts --out-dir dist`)
+- Build: `bun run build` (`tsup src/index.ts src/cli.ts --format esm --dts --out-dir dist`)
 - Publish: bump `package.json` and/or `rust-api/Cargo.toml` and push to `master` — `.github/workflows/publish.yml` publishes any version not yet on npm/crates.io, then creates the tag + GitHub Release (`v1.2.3` for npm, `crate-v0.1.2` for the crate). npm uses trusted publishing (OIDC, no token); crates.io uses secret `CARGO_REGISTRY_TOKEN`. Locally: `bun run release`.
 
 `tsconfig.json` is strict, uses `moduleResolution: "bundler"`, and has `noEmit: true`.
@@ -21,12 +21,14 @@ Knowledge base for AI agents working in this repository.
 - `src/core/api.ts` — main `API` class and all authenticated REST namespaces.
 - `src/core/request.ts` — custom HTTPS wrapper with Riot/Cloudflare headers, TLS ciphers, and response shape.
 - `src/core/qr-auth.ts` — QR auth flow.
+- `src/cli.ts` — `valorant-api` bin: QR `login` (Riot Mobile; `login start`/`login wait` two-step for agents) or `login --cookie` (ssid reauth); auto-loads the Muse.ai egress CA, saved creds at `~/.valorant-api/credentials.json`, and a generic `<namespace> <method> [args]` dispatcher over `API` namespaces (reflection, so new methods need no CLI changes).
 - `src/core/local.ts` — local Riot Client lockfile/token access.
 - `src/core/error.ts` — `ValError`.
 - `src/core/tracker.ts` — cheerio scraper for tracker.gg profiles (no auth).
 - `src/vlr/` — cheerio scraper for vlr.gg esports data (no auth); `VLR` class in `index.ts`, types in `type.ts`.
 - `src/types/` and `src/typing/` — API data types (smaller vs. larger structured typings).
 - `src/xmpp/` — Riot XMPP client, auth, friends, presence, MUC, helpers, content maps.
+- `.agents/skills/valorant-cli/` — agent skill for the CLI (`SKILL.md` + `skill.yaml` for Muse.ai custom skills; also read by Claude Code/Codex/Muse Code). Keep in sync with `src/cli.ts`.
 - `README.md`, `MIGRATE.md` — user-facing docs.
 
 ## Public API Shape
